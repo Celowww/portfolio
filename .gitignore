@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+*.pyc
+assets/portrait-cutout.png
+assets/portrait-editorial.png

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14171E"/>
+      <stop offset="100%" stop-color="#07080A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="12" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFE4D2"/>
+      <stop offset="55%" stop-color="#C5AE8B"/>
+      <stop offset="100%" stop-color="#9A8362"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#accent)" stroke-width="2.5"/>
+  <!-- Subtle corner tech ticks -->
+  <path d="M12 18V12H18M46 12H52V18M52 46V52H46M18 52H12V46" stroke="#C5AE8B" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Bold geometric C monogram -->
+  <path d="M41.5 23.2C39.2 20.1 35.7 18.4 31.6 18.4C24.2 18.4 18.8 24.1 18.8 32C18.8 39.9 24.2 45.6 31.6 45.6C35.8 45.6 39.3 43.8 41.6 40.6" stroke="url(#accent)" stroke-width="6.2" stroke-linecap="round"/>
+  <!-- Agentic spark dot -->
+  <circle cx="44" cy="32" r="3.6" fill="#EFE4D2"/>
+</svg>
