@@ -142,7 +142,13 @@
       'contact.copy': 'Скопировать @celowwww',
       'contact.copied': 'Скопировано: @celowwww',
 
-      'footer.copy': '© 2026 celowwww · AI-агенты, сайты и моушн',
+      'footer.tagline': 'AI-агенты и автоматизация, сайты под ключ и моушн-продакшн 60 FPS.',
+      'footer.status': 'Открыт к новым проектам',
+      'footer.navTitle': 'НАВИГАЦИЯ',
+      'footer.linksTitle': 'ПРОЕКТЫ И СВЯЗЬ',
+      'footer.revaroWeb': 'База REVARO',
+      'footer.copy': '© 2026 CELOWWWW · Все права защищены',
+      'footer.top': 'Наверх ↑',
 
       'dock.building': 'сборка сайта',
       'dock.done': 'сайт собран',
@@ -286,7 +292,13 @@
       'contact.copy': 'Copy @celowwww',
       'contact.copied': 'Copied: @celowwww',
 
-      'footer.copy': '© 2026 celowwww · AI Agents, Web & Motion',
+      'footer.tagline': 'AI agents & automation, turnkey websites, and 60 FPS motion production.',
+      'footer.status': 'Open for new projects',
+      'footer.navTitle': 'NAVIGATION',
+      'footer.linksTitle': 'PROJECTS & LINKS',
+      'footer.revaroWeb': 'REVARO Database',
+      'footer.copy': '© 2026 CELOWWWW · All rights reserved',
+      'footer.top': 'Back to top ↑',
 
       'dock.building': 'building site',
       'dock.done': 'build complete',
