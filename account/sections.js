@@ -164,53 +164,6 @@ function topics(){
   button(content,'Сбросить фильтры',()=>{query.value=cat.value=status.value='';draw()});
   draw();
 }
-// studio/tundra-battle/app.js and Результаты.md
-const validScore=v=>Number.isInteger(v)&&v>=1&&v<=10;
-const rubric=[['Первые 2 секунды',20],['Желание досмотреть',20],['Визуал и монтаж',20],['Сценарий',15],['Музыка и звук',10],['Оригинальность',10],['Хочется переслать',5]];
-function battle(){
-  const b=data.battle;
-  if(!b?.order?.length)return el(content,'p','Пока нет результатов.');
-  el(content,'h2','Toyota Tundra · три версии монтажа');
-  el(content,'p','Оценки Никиты за один выпуск. Каждый критерий получает от 1 до 10 баллов. Чем больше вес, тем сильнее он влияет на итог.');
-  const rows=b.order.map((name,i)=>{
-    const scores=b.scores?.[i]||[];
-    const total=scores.length===rubric.length&&rubric.every((_,j)=>validScore(scores[j]))?rubric.reduce((sum,[,w],j)=>sum+scores[j]*w,0)/10:null;
-    return {name:b.revealed?name:'Вариант '+(i+1),scores,total,i};
-  }).sort((a,b)=>(b.total??-1)-(a.total??-1));
-  const complete=rows.every(r=>r.total!==null);
-  if(!complete)el(content,'p','Часть оценок отсутствует. Победителя пока определить нельзя.');
-  else if(rows[0].total===rows[1]?.total)el(content,'p','Лучший результат разделили несколько версий.');
-  else{
-    const best=rows[0],next=rows[1];
-    const hero=el(content,'div',null,'figure blue');
-    el(hero,'span','Лучший результат · '+best.name);
-    el(hero,'strong',format(best.total)+' из 100');
-    if(next){
-      const factors=rubric.map(([label,w],j)=>({label,gap:(best.scores[j]-next.scores[j])*w/10})).sort((x,y)=>y.gap-x.gap);
-      const top=factors.filter(f=>f.gap===factors[0].gap).map(f=>'«'+f.label+'» (+'+format(f.gap)+')');
-      el(hero,'p','Разница с версией '+next.name+' · '+format(best.total-next.total)+' из 100');
-      el(hero,'p','Наибольший вклад в отрыв дали оценки за '+top.join(' и ')+'.');
-    }
-  }
-  scoreboard(rows);
-  const scoring=details('Как рассчитаны баллы и что отметили в версиях');
-  el(scoring,'p','Для каждого критерия оценку делим на 10 и умножаем на его вес. Вклад всех критериев складываем.');
-  for(const r of rows){
-    const box=details(r.name+' · '+numberText(r.total,' из 100'),scoring);
-    box.open=r===rows[0];
-    for(const [j,[label,w]] of rubric.entries()){
-      const v=r.scores[j],line=el(box,'div',null,'score-row');
-      const left=el(line,'div');el(left,'b',label);el(left,'span','Вес '+w+'%','caption');
-      const right=el(line,'div');
-      const ok=validScore(v);
-      el(right,'b',ok?v+' из 10':'Нет данных');
-      if(ok)el(right,'span','Вклад '+format(v*w/10)+' из '+w,'caption');
-    }
-    for(const n of b.notes?.[r.i]||[])el(box,'p',numberText(n.sec,' с')+' · '+readable(n.text));
-    if(b.selected===r.i)el(box,'p','Последний открытый вариант в проигрывателе. На итог это не влияет.','caption');
-  }
-}
-
 const measures={
   views:['Просмотры','','Сколько раз посмотрели ролик.'],
   likes:['Лайки','','Число отметок «Нравится».'],

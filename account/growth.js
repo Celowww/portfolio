@@ -143,7 +143,7 @@ function notifications(){
         }
       }
       button(card,'Открыть '+labels[latest.id]+'',()=>{
-        selected=latest.id;active='Обзор';days=Date.now()-first.start.x>dayMs?7:1;render();content.scrollIntoView();
+        selected=latest.id;active='Главная';days=Date.now()-first.start.x>dayMs?7:1;render();content.scrollIntoView();
       });
     }
   }

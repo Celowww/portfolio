@@ -14,9 +14,10 @@ const views=new Map();
 function setChannel(next){
   if(channel===next)return;
   if(data){
-    views.set(channel,{active,selected,days,postOrder,postPeriod,comparisonKey,pair:[...pair]});
+    views.set(channel,{active,panes,selected,days,postOrder,postPeriod,comparisonKey,pair:[...pair]});
     const state=views.get(next);
-    active=state?.active||'Обзор';
+    panes=state?.panes||{};
+    active=state?.active||'Главная';
     selected=state?.selected||'youtube';
     days=state?.days??'today';
     postOrder=state?.postOrder||'views';
@@ -25,11 +26,12 @@ function setChannel(next){
     pair.splice(0,2,...(state?.pair||[null,null]));
   }
   channel=next;
+  taskSeed=null;
   const ai=channel==='ai';
   document.body.dataset.channel=channel;
   document.querySelector('link[rel=icon]').href=ai?'ai.jpg':'auto.jpg';
   $('channelTitle').textContent=ai?'AI':'Авто';
-  $('features').textContent=ai?'Аналитика, сравнение и лимиты агентов':'Аналитика, задания и монтаж';
+  $('features').textContent=ai?'Аналитика, идеи и сценарии':'Аналитика, идеи и производство';
   for(const tab of $('channels').children)tab.setAttribute('aria-pressed',String(tab.dataset.key===channel));
   readKey='revaro.owner.activity.v1'+(ai?'.ai':'');
   readAt=0;
@@ -42,7 +44,7 @@ function setChannel(next){
 }
 for(const tab of $('channels').children)tab.onclick=()=>setChannel(tab.dataset.key);
 
-let token, data, expiry, selected = 'youtube', active = 'Обзор', selectedReport, selectedPlan;
+let token, data, expiry, selected = 'youtube', active = 'Главная', selectedReport, selectedPlan;
 let generation=0, expiresAt=0;
 const standalone=window.top===window.self;
 login.hidden=$('entry').hidden=!standalone;
@@ -105,7 +107,7 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   clearTimeout(expiry);
   scene?.stop(); scene=null;
   channels=token=data=null;
-  views.clear();
+  views.clear();panes={};draftScripts.clear();taskSeed=null;selectedPlan=selectedReport=undefined;
   days='today';postOrder='views';postPeriod='0';comparisonKey='views';
   notes.clear();
   $('tabs').replaceChildren();
@@ -119,7 +121,7 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   $('reload').disabled=false;
   $('sync').title='';
   $('error').textContent='';
-  selected='youtube'; active='Обзор'; pair.fill(null);
+  selected='youtube'; active='Главная'; pair.fill(null);
   document.title = 'CELOWWWW · Вход';
 }
 $('exit').onclick = () => {
@@ -159,11 +161,11 @@ async function refresh() {
   if (!current || token!==current||revision!==generation) return;
   if(Date.now()>=expiresAt)return closeSession();
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
-  const {aiOwn, ...cars}=snapshot;
+  const {aiOwn,cloudStudio,battle, ...cars}=snapshot;
   const ai=platforms(aiOwn);
   channels={
     cars:{...cars,own:platforms(cars.own)},
-    ai:{own:ai,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    ai:{own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   notes.clear();
@@ -297,6 +299,10 @@ function overview() {
   }
   if(Date.now()-Date.parse(data.hourly?.at)>3*3600000)
     el(content,'p','Последний облачный сбор · '+when(data.hourly.at)+'. Проверь расписание GitHub Actions.','down');
+  if(active==='Аналитика'){
+    button(content,'Обсудить показатели с агентом',()=>discussMetrics(platform)).className='chart-link';
+    return;
+  }
   const heading=el(content,'h2');
   const query=searchField(content,'Найти публикацию');
   query.oninput=()=>drawPosts();
@@ -382,14 +388,25 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   $('sync').title=data.hourly?.at?'Последний сбор в облаке '+when(data.hourly.at):'';
   scene?.stop();scene=null;
   document.title='REVARO '+(channel==='ai'?'AI':'Авто')+' · '+active;
-  const sections=channel==='ai'?
-    {'Обзор':overview,'Уведомления':notifications,'Сравнение':compare,'AI-агенты':usage}:
-    {'Обзор':overview,'Задания':jobs,'Уведомления':notifications,'Сравнение':compare,'Конкуренты':competitors,'Банк тем':topics,'Режиссёр':director,'Баттл':battle};
-  $('tabs').replaceChildren();
   const unread=activity().filter(e=>e.end.x>readAt).length;
-  for (const name of Object.keys(sections)) button($('tabs'),name==='Уведомления'&&unread?name+' · '+unread:name,()=>{if(active!==name){active=name;window.scrollTo(0,0);render()}},active===name).prepend(glyph(name));
-  const currentTab=$('tabs').querySelector('[aria-pressed=true]');
-  if(currentTab)$('tabs').scrollLeft=currentTab.offsetLeft-$('tabs').offsetLeft-12;
+  const sections={
+    'Главная':overview,
+    'Аналитика':()=>subnav({'Графики':overview,'Сравнение':compare,'Уведомления':notifications},unread),
+    'Идеи и тренды':()=>subnav(channel==='cars'?
+      {'Подборка':recommendations,'Конкуренты':competitors,'Банк тем':topics}:
+      {'Подборка':recommendations,'Динамика тем':signals}),
+    'Производство':()=>subnav(channel==='cars'?
+      {'Сценарий':scriptEditor,'Монтаж':()=>jobs(true),'Режиссёр':director}:
+      {'Сценарий':scriptEditor,'Раскадровка':()=>jobs(true)}),
+    'AI-агенты':()=>subnav({'Чаты и задания':()=>jobs(false),'Лимиты':usage})
+  };
+  $('tabs').replaceChildren();
+  for(const name of Object.keys(sections)){
+    const tab=button($('tabs'),null,()=>navigate(name),active===name);
+    tab.append(glyph(name));
+    el(tab,'span',name);
+    if(name==='Аналитика'&&unread)el(tab,'b',unread>99?'99+':unread,'unread');
+  }
   content.replaceChildren();
   el(content,'h1',active);
   content.dataset.section=active;

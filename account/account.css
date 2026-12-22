@@ -402,7 +402,6 @@ form,article,details,.stat,.activity details,.figure.blue,.figure.purple{backgro
   #tabs button:last-child{margin-right:20px}
 }
 
-.studio-launch a{color:var(--accent);font-size:18px;font-weight:650}
 
 
 .profile-banner{--network:#229ed9;--art:url('m5-solo.webp');position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;border:1px solid #ffffff20;border-radius:18px;padding:17px 22px;margin:14px 0 18px;background:#10131a;color:white}

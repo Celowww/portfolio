@@ -87,7 +87,12 @@ function trends(platform) {
   for(const [d,title] of periodChoices)
     button(period,title,()=>{days=d;render()},days===d);
   growth(platform);
+  if(active==='Главная'){
+    button(content,'Открыть графики',()=>navigate('Аналитика','Графики')).className='chart-link';
+    return;
+  }
   const panel=details('Графики и другие показатели');
+  panel.open=true;
   const posts=platform.items.filter(p=>p.hist?.some(x=>Number.isFinite(x.views)));
   const sums=new Map();
   for(const post of posts){

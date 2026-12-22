@@ -15,9 +15,8 @@ function remaining(ms){
   return 'Через '+[d&&d+' д',h&&h+' ч',!d&&m%60&&m%60+' мин'].filter(Boolean).join(' ');
 }
 function usage(){
-  const ai=channel==='ai';
-  const box=ai?el(content,'section'):details('Остаток лимитов и работа Mac');
-  if(ai)el(box,'h2','Остаток лимитов и работа Mac');
+  const box=el(content,'section');
+  el(box,'p','Общие лимиты Авто и AI. Данные с Mac проверяются каждые 30 секунд.');
   const panel=el(box,'div');
   const draw=()=>{
     panel.replaceChildren();
@@ -70,13 +69,13 @@ function usage(){
   el(box,'p','Для заданий Gemini и Antigravity оставь выбранное приложение открытым. Ответ появится в чате приложения и в истории кабинета.');
   let loading=false, failed=false;
   const tick=async()=>{
-    if((!ai&&!box.open)||!box.isConnected||document.hidden||loading)return;
+    if(!box.isConnected||document.hidden||loading)return;
     loading=true;
     try{
       const latest=await request('storage/v1/object/authenticated/revaro-owner/dashboard.json?t='+Date.now());
       if(!box.isConnected||!data)return;
       if(!latest.usage?.at)throw Error();
-      if(latest.usage.at>=(data.usage?.at||0))data.usage=latest.usage;
+      if(latest.usage.at>=(data.usage?.at||0))channels.ai.usage=channels.cars.usage=latest.usage;
       failed=false;
     }catch{failed=true}
     finally{loading=false}
@@ -84,9 +83,7 @@ function usage(){
     draw();
     if(failed)el(panel,'p','Не удалось обновить лимиты. Повтор через 30 секунд.','down');
   };
-  if(ai){
-    if(!data.usage?.at||Date.now()-data.usage.at>30000)tick();
-  }else box.ontoggle=tick;
+  if(!data.usage?.at||Date.now()-data.usage.at>30000)tick();
   usageTimer=setInterval(tick,30000);
   document.onvisibilitychange=tick;
 }

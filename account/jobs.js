@@ -21,7 +21,7 @@ function alternatives(agent,model,effort){
 function exhausted(agent,model){
   const u=data.usage;
   const name=agent==='antigravity'?'Antigravity · '+(model?.startsWith('gemini')?'Gemini':'Claude / GPT'):agents[agent];
-  return Date.now()-u?.at<180000&&u.rows.some(([id,,left,reset])=>id===name&&left===0&&(!reset||reset>Date.now()));
+  return Date.now()-u?.at<180000&&u.rows?.some(([id,,left,reset])=>id===name&&left===0&&(!reset||reset>Date.now()));
 }
 function chatAnswer(parent,text){
   const body=el(parent,'p',null,'note');
@@ -31,20 +31,17 @@ function chatAnswer(parent,text){
     else body.append(document.createTextNode(part));
   }
 }
-function jobs(){
-  const studio=data.cloudStudio;
-  const available=/^https:\/\/revaro-studio(?:-[a-z0-9-]+)?\.onrender\.com\/$/.test(studio?.url||'');
-  if(available){
-    const panel=el(content,'article',null,'studio-launch');
-    const link=el(panel,'a','Открыть облачную студию');
-    link.href=studio.url;link.target='_blank';link.rel='noopener noreferrer';
-    el(panel,'p',(studio.ai?'Gemini, режиссёр и монтаж':'Монтаж без ИИ')+' · Работает без Mac. Отдельный пароль студии. Скачай результат сразу — файлы временные.','caption');
-  }
-  const form=details(available?'＋ Новое задание на Mac':'＋ Новое задание');
+function jobs(production=false){
+  const project=channel,ai=project==='ai';
+  const seed=taskSeed;
+  taskSeed=null;
+  const choices=ai?{brief:kinds.brief,story:kinds.story}:kinds;
+  const form=details(production?(ai?'Подготовить раскадровку':'Создать ролик'):'Новое задание');
   form.className='new-task';
-  usage();
-  const kind=choose('Что нужно сделать',kinds);
-  kind.value='board';
+  form.open=production||!!seed;
+  const kind=choose('Что нужно сделать',choices);
+  kind.value=seed?.kind||(production?(ai?'story':'board'):'brief');
+  if(ai)el(form,'p','Агент работает с текстом для REVARO AI. Автомобильные материалы и монтаж не используются.','caption');
   function choose(title,options){
     const select=el(el(form,'label',title),'select');
     for(const [id,name] of Object.entries(options))el(select,'option',name).value=id;
@@ -81,9 +78,11 @@ function jobs(){
   effort.onchange=explain;
   who.onchange();
   const pack=choose('Видеоматериалы',{auto:'Автоподбор · достаточно темы',phone:'Загрузить с телефона',roads:'С Mac · дорога, трасса, рассвет',service:'С Mac · двигатель и замена масла'});
+  if(ai)pack.parentElement.remove();
   const guide=details('Как проходит работа',form);
   const hint=el(guide,'p');
   const report=choose('Проверка',Object.fromEntries(rows(data.reports).map(r=>[r.id,r.title])));
+  if(ai)report.parentElement.remove();
   kind.onchange=()=>{
     report.parentElement.hidden=kind.value!=='review';
     const video=kind.value==='board';
@@ -94,15 +93,22 @@ function jobs(){
   kind.onchange();
   const field=el(el(form,'label','Что сделать?'),'textarea');
   form.insertBefore(field.parentElement,who.parentElement);
-  const chars=el(field.parentElement,'span','0 из 700','caption');
-  field.oninput=()=>{chars.textContent=field.value.length+' из 700'};
-  field.placeholder='Например, почему нельзя переливать масло в двигатель?';
-  field.maxLength=700;
+  const prefix=ai?'REVARO AI · нейросети и инструменты. ':'';
+  const max=700-prefix.length;
+  const chars=el(field.parentElement,'span',null,'caption');
+  field.oninput=()=>{chars.textContent=field.value.length+' из '+max};
+  field.placeholder=ai?'Например, как показать разницу двух генераций?':'Например, почему нельзя переливать масло в двигатель?';
+  field.maxLength=max;
+  const script=draftScripts.get(project);
+  const draft=[script?.title,script?.body].filter(Boolean).join('\n');
+  field.value=seed?.text||(production&&draft.length<=max?draft:'');
+  if(production&&draft.length>max)el(form,'p','Черновик длиннее лимита. Вставь нужный фрагмент вручную.');
+  field.oninput();
   const send=button(form,'Отправить на Mac',submit);
   send.className='primary';
   const notice=el(form,'p');
   notice.setAttribute('role','status');
-  el(content,'h2','Переписки');
+  el(content,'h2',production?'История производства':'Переписки');
   const query=searchField(content,'Поиск по чатам');
   query.placeholder='Чат или ответ';
   const stateFilter=optionsFor(content,'Статус',[['','Все статусы'],['pending','В работе и в очереди'],['input','Нужны клипы'],['done','Готово'],['error','Ошибка']]);
@@ -110,7 +116,7 @@ function jobs(){
   search.append(query.parentElement,stateFilter.parentElement);
   query.oninput=stateFilter.onchange=()=>filter(archived);
   const tabs=el(content,'div',null,'tools');
-  const archiveKey='revaro.owner.hiddenThreads.v1';
+  const archiveKey='revaro.owner.hiddenThreads.v1'+(ai?'.ai':'');
   let archived=false;
   const selections=new Map(),hidden=new Set(),expanded=new Set(),drafts=new Map(),outbox=new Map();
   try{for(const id of JSON.parse(localStorage.getItem(archiveKey)||'[]'))hidden.add(id)}catch{}
@@ -238,7 +244,7 @@ function jobs(){
       const text=input.value.trim();
       if(!text||!token){input.focus();return}
       const route=JSON.parse(select.value);
-      const note=JSON.stringify({...route,kind:'brief',replyTo:anchor.row.item,text});
+      const note=JSON.stringify({...route,channel:project,kind:'brief',replyTo:anchor.row.item,text});
       if(outbox.get(root)?.note!==note)outbox.set(root,{item:'job:'+crypto.randomUUID(),updated:new Date().toISOString(),note});
       account.disabled=select.disabled=reply.disabled=input.disabled=true;
       try{
@@ -275,18 +281,19 @@ function jobs(){
   let refreshed=0,pending,loading=false,previous='',results=data.jobs||{};
   async function submit(){
     if(!model.value||!effort.value){notice.textContent='Выбери модель и усилие.';return}
-    const text=field.value.trim();
-    if(!text || (kind.value==='review'&&!report.value)){
+    const raw=field.value.trim();
+    const text=prefix+raw;
+    if(!raw||text.length>700||!Object.hasOwn(choices,kind.value)|| (kind.value==='review'&&!report.value)){
       notice.textContent='Укажи задание и проверь выбор отчёта.';return;
     }
     const video=kind.value==='board';
-    const note=JSON.stringify({agent:who.value,model:model.value,effort:effort.value,kind:video&&pack.value==='phone'?'slots':kind.value,pack:video?pack.value:'',text,report:kind.value==='review'?report.value:''});
+    const note=JSON.stringify({channel:project,agent:who.value,model:model.value,effort:effort.value,kind:video&&pack.value==='phone'?'slots':kind.value,pack:video?pack.value:'',text,report:kind.value==='review'?report.value:''});
     if(pending?.note!==note) pending={item:'job:'+crypto.randomUUID(),note,updated:new Date().toISOString()};
     send.disabled=true;
     try{
       await request('rest/v1/revaro_feedback','POST',pending);
       if(!form.isConnected)return;
-      if(field.value.trim()===text){field.value='';field.oninput()}
+      if(field.value.trim()===raw){field.value='';field.oninput()}
       expanded.add(pending.item);
       pending=null;form.open=false;query.value=stateFilter.value='';
       filter(false);
@@ -301,12 +308,19 @@ function jobs(){
     if(!history.isConnected||!token||loading||document.hidden)return;
     loading=true;
     try{
-      const rows=await request('rest/v1/revaro_feedback?select=item,note,updated&item=like.job:*&note=neq.&order=updated.desc&limit=100');
+      const records=await request('rest/v1/revaro_feedback?select=item,note,updated&item=like.job:*&note=neq.&order=updated.desc&limit=100');
+      if(!history.isConnected)return;
+      const rows=records.filter(row=>{
+        try{
+          const job=JSON.parse(row.note);
+          return (job.channel??'cars')===project&&(!ai||Object.hasOwn(choices,job.kind));
+        }catch{return false}
+      });
       if(Date.now()-refreshed>55000||rows.some(r=>!['done','error'].includes(results[r.item]?.state))){
         const latest=await request('storage/v1/object/authenticated/revaro-owner/dashboard.json?t='+Date.now());
         if(!history.isConnected)return;
         results=latest.jobs||{};
-        data.usage=latest.usage;data.models=latest.models;
+        channels.cars.usage=channels.ai.usage=latest.usage;channels.cars.models=channels.ai.models=latest.models;
         refreshed=Date.now();
       }
       if(!history.isConnected)return;
@@ -337,6 +351,7 @@ function jobs(){
         let job;
         try{job=JSON.parse(row.note)}catch{continue}
         if(!job||typeof job.text!=='string'||!Object.hasOwn(agents,job.agent)||!Object.hasOwn({...kinds,...videoActions},job.kind))continue;
+        if(ai&&!job.replyTo&&job.text.startsWith(prefix))job.text=job.text.slice(prefix.length);
         const result=results[row.item];
         const parent=job.replyTo||job.parent;
         const root=result?.thread||roots.get(parent)||parent||row.item;
@@ -346,6 +361,7 @@ function jobs(){
         groups.delete(root);groups.set(root,entries);
       }
       for(const [root,entries] of [...groups].reverse()){
+        if(production&&!entries.some(e=>['board','story','review',...Object.keys(videoActions)].includes(e.job.kind)))continue;
         const box=conversation(root,entries);
         for(const {job,row,result} of entries){
           const state=result?.state||'queued';
@@ -354,7 +370,7 @@ function jobs(){
           el(card,'small',(legacy?'Gemini API':agents[job.agent])+' · '+(kinds[job.kind]||videoActions[job.kind]));
           el(card,'p',job.model?modelName(job.model)+' · '+effortNames[job.effort]:'Параметры модели не записаны','selection');
           el(card,'h3',job.text);
-          const position=rows.slice(rows.indexOf(row)).filter(r=>!results[r.item]).length;
+          const position=records.slice(records.indexOf(row)).filter(r=>!results[r.item]).length;
           if(state==='queued')el(card,'p','Ожидает Mac. Проверка очереди примерно каждые 30 секунд. Если Mac спит или занят, придётся подождать.');
           el(card,'b',state==='queued'?'В очереди · № '+position:(result?.cut?.step==='missing'?'Ждём клипы':stageName(state)),state==='done'?'up':state==='error'?'down':'');
           const timeline=el(card,'details',null,'thread-events');
@@ -378,6 +394,7 @@ function jobs(){
               if(state==='error')el(card,'p','Вернись к предыдущей карточке выпуска, чтобы повторить этап.');
               continue;
             }
+            if(state==='done')button(card,'В сценарий',()=>newScript(job.text,result.answer));
             if(state==='done')button(card,'Скачать текст',()=>{
               const a=document.createElement('a');
               a.download='REVARO-'+job.agent+'-'+row.item.slice(4,12)+'.txt';
@@ -401,6 +418,7 @@ function jobs(){
         }
       }
 
+      if(production&&!history.children.length)status.textContent='Пока нет сценариев или роликов.';
       filter(archived);
     }catch{status.textContent='Нет связи. Повторяем запрос автоматически.'}
     finally{loading=false}
