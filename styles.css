@@ -1756,9 +1756,15 @@ footer {
    ========================================================================== */
 [data-agent-target] {
   position: relative;
-  transition: opacity .22s ease;
+  transition: opacity .42s ease, filter .35s ease, translate .42s ease;
 }
-[data-agent-target].is-blueprint { opacity: .58; }
+[data-agent-target].is-blueprint {
+  opacity: .1;
+  filter: blur(4px) saturate(.2);
+  translate: 0 10px;
+  outline: 1px dashed rgba(197,174,139,.45);
+}
+[data-agent-target].is-blueprint:focus-within { opacity: 1; filter: none; }
 [data-agent-target].is-building { opacity: .94; }
 [data-agent-target].is-built { opacity: 1; }
 
@@ -1796,7 +1802,7 @@ footer {
   top: 0;
   background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
   opacity: 0.85;
-  animation: scanSweep .42s linear;
+  animation: scanSweep calc(var(--build-time) - var(--approach-time)) var(--approach-time) linear both;
 }
 
 @keyframes scanSweep {
@@ -1840,11 +1846,11 @@ footer {
   border-radius: 10px;
   background: color-mix(in srgb, var(--agent-color) 7%, transparent);
   line-height: 1.15;
-  animation: agent-work .42s ease both;
+  animation: agent-work var(--build-time) ease both;
 }
 @keyframes agent-work {
   0%, 100% { opacity: 0; }
-  16%, 80% { opacity: 1; }
+  8%, 88% { opacity: 1; }
 }
 .agent-box-tag {
   position: absolute;
@@ -1862,11 +1868,13 @@ footer {
   display: flex;
   top: min(20%, 76px);
   right: 12px;
-  animation: agent-type .42s ease-out both;
+  animation: agent-type var(--build-time) ease-out both;
 }
 @keyframes agent-type {
-  from { transform: translate(-24px, 0); }
-  60% { transform: translate(-8px, 2px); }
+  from { transform: translate(-80%, -18px); }
+  24% { transform: translate(-14px, 0); }
+  40%, 68% { transform: translate(-9px, 2px); }
+  55%, 85% { transform: translate(-5px, -1px); }
   to { transform: translate(0, 0); }
 }
 
@@ -2147,6 +2155,11 @@ footer {
   .agent-box-tag { display: none; }
   .agent-cursor { top: 2px; }
 }
-.hero-role .agent-cursor { top: 0; }
+.hero-role .agent-cursor { top: -11px; }
 .hero-role .agent-cursor-label { margin-top: 0; }
 .hero-role .agent-box-tag, .hero-watermark .agent-box-code { display: none; }
+
+:is(.hero-name-lockup,.hero-role,.hero-manifesto,.hero-actions) .agent-box { overflow: visible; }
+:is(.hero-name-lockup,.hero-manifesto,.hero-actions) .agent-cursor { top: -22px; }
+.hero-manifesto .agent-box-code { bottom: -16px; }
+.hero-name-lockup .agent-box-tag, .hero-manifesto .agent-box-tag { top: -12px; }

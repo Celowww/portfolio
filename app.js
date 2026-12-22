@@ -536,6 +536,10 @@
     contact: 'connectTelegram("https://t.me/celowwww", { copyBtn: true })',
   };
 
+  const BUILD_SPEED = 1.21;
+  const APPROACH_MS = 360 / BUILD_SPEED;
+  const CHARS_PER_MS = .068 * BUILD_SPEED;
+
   class AgentSwarm {
     constructor() {
       this.phaseLabelEl = document.getElementById('dock-phase-label');
@@ -573,7 +577,20 @@
     }
 
     init() {
-      const count = window.innerWidth < 720 ? 3 : 6;
+      // Keep each role attached to its own work, even after scrolling or replay.
+      this.assignments = new Map();
+      const roles = {
+        'ui-architect': ['hero-name','flagship-main','srv-2'],
+        'ai-orchestrator': ['hero-cta','flagship-tabs','sys-1','srv-1'],
+        'motion-60fps': ['tel-3','flagship-showcase','sys-2','srv-3'],
+        'copy-agent': ['hero-manifesto','about-story'],
+        'design-token': ['watermark','sys-4'],
+        'revaro-bot': ['tel-1','flagship-platforms','sys-3','contact'],
+        'qa-verifier': ['hero-kpi','flagship-kpis','principle-3'],
+        'grid-engine': ['tel-2','principle-1','systems-filter'],
+        'shader-ops': ['portrait','sys-5'],
+        'i18n-sync': ['hero-role','principle-2','sys-6']
+      };
       this.nearby = new Set();
       this.observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -581,13 +598,15 @@
           else this.nearby.delete(entry.target);
         }
         this.schedule();
-      }, {rootMargin:'100px 0px 180px'});
+      }, {rootMargin:'-40px 0px -20px'});
 
-      for (const spec of this.roster.slice(0, count)) {
+      for (const spec of this.roster) {
         const boxEl = this.createBoxEl(spec);
         boxEl.setAttribute('aria-hidden', 'true');
         boxEl.append(this.createCursorEl(spec));
-        this.agents.push({spec, boxEl, targetEl:null});
+        const agent = {spec, boxEl, targetEl:null};
+        this.agents.push(agent);
+        for (const key of roles[spec.name]) this.assignments.set(key, agent);
       }
       this.bindControls();
       if (this.reducedMotion) this.completeAllImmediately();
@@ -636,6 +655,7 @@
       this.frame = 0;
       this.observer.disconnect();
       this.nearby.clear();
+      this.nextArrival = 0;
       this.claimedSet.clear();
       this.builtSet.clear();
       for (const agent of this.agents) {
@@ -708,9 +728,10 @@
       for (const agent of this.agents) {
         const el = agent.targetEl;
         if (!el) continue;
-        const progress = (now - agent.start) / 420;
+        const elapsed = now - agent.start;
+        const progress = elapsed / agent.duration;
         if (progress < 1 && this.nearby.has(el)) {
-          const chars = Math.floor(Math.min(1, progress * 1.2) * agent.code.length);
+          const chars = Math.min(agent.code.length, Math.floor(Math.max(0, elapsed - APPROACH_MS) * CHARS_PER_MS));
           if (chars !== agent.chars) {
             agent.chars = chars;
             agent.line.textContent = agent.code.slice(0, chars);
@@ -719,6 +740,11 @@
         }
         agent.boxEl.remove();
         agent.targetEl = null;
+        if (progress < 1) {
+          el.classList.replace('is-building', 'is-blueprint');
+          this.claimedSet.delete(el);
+          continue;
+        }
         el.classList.replace('is-building', 'is-built');
         this.claimedSet.delete(el);
         this.builtSet.add(el);
@@ -730,12 +756,18 @@
       // The box and pointer share the target's coordinate system, including during native scrolling.
       for (const el of this.nearby) {
         if (this.claimedSet.has(el) || this.builtSet.has(el)) continue;
-        const agent = this.agents.find(a => !a.targetEl);
-        if (!agent) break;
+        if (now < this.nextArrival || (window.innerWidth < 720 && this.claimedSet.size >= 4)) break;
+        const agent = this.assignments.get(el.dataset.agentTarget) || this.agents[0];
+        if (agent.targetEl) continue;
+        this.nextArrival = now + 205 / BUILD_SPEED;
         this.claimedSet.add(el);
         agent.targetEl = el;
         agent.start = now;
         agent.code = BUILD_SNIPPETS[el.dataset.agentTarget] || 'compileComponent()';
+        // Keep the cursor, typing and final hold on the same clock.
+        agent.duration = APPROACH_MS + agent.code.length / CHARS_PER_MS + 320 / BUILD_SPEED;
+        agent.boxEl.style.setProperty('--approach-time', APPROACH_MS + 'ms');
+        agent.boxEl.style.setProperty('--build-time', agent.duration + 'ms');
         agent.chars = 0;
         agent.line = agent.boxEl.querySelector('.agent-box-code');
         agent.line.textContent = '';
@@ -744,7 +776,7 @@
         el.classList.replace('is-blueprint', 'is-building');
         el.append(agent.boxEl);
       }
-      if (this.claimedSet.size) this.schedule();
+      if (this.claimedSet.size || this.nearby.size) this.schedule();
     }
   }
 

@@ -6,12 +6,14 @@
 - **Live URL:** https://celowww.github.io/portfolio/
 - **Репозиторий:** https://github.com/Celowww/portfolio
 
+Команды ниже запускай из папки Sites.
+
 ## Обновление сайта в 1 команду
 ```bash
-cd Сайт/Портфолио && git add -A && git commit -m "Update portfolio" && git push
+cd Портфолио && git add -A && git commit -m "Update portfolio" && git push
 ```
 
 ## Локальный предпросмотр
 ```bash
-python3 -m http.server 8790 --directory Сайт/Портфолио
+python3 -m http.server 8790 --bind 127.0.0.1 --directory Портфолио
 ```
