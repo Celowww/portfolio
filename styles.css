@@ -76,10 +76,12 @@ body {
 
 .scroll-progress-bar {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
   background: linear-gradient(90deg, var(--accent), var(--accent-bright));
   box-shadow: 0 0 10px var(--accent-glow);
-  transition: width 0.08s linear;
+
 }
 
 /* Focus visibility for keyboard accessibility */
@@ -1754,48 +1756,11 @@ footer {
    ========================================================================== */
 [data-agent-target] {
   position: relative;
-  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transition: opacity .22s ease;
 }
-
-[data-agent-target].is-blueprint {
-  opacity: 0.1;
-  filter: blur(4px) saturate(0.2);
-  transform: translateY(10px) scale(0.985);
-}
-
-[data-agent-target].is-blueprint::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 1px dashed rgba(197, 174, 139, 0.45);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-[data-agent-target].is-building {
-  opacity: 0.62;
-  filter: blur(1px);
-  transform: translateY(2px) scale(0.995);
-}
-
-[data-agent-target].is-built {
-  opacity: 1;
-  filter: none;
-  transform: translateY(0) scale(1);
-}
-
-[data-agent-target].just-built {
-  animation: buildFlash 0.65s ease;
-}
-
-@keyframes buildFlash {
-  0% {
-    box-shadow: 0 0 0 1px rgba(197, 174, 139, 0.65), 0 0 28px rgba(197, 174, 139, 0.22);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
+[data-agent-target].is-blueprint { opacity: .58; }
+[data-agent-target].is-building { opacity: .94; }
+[data-agent-target].is-built { opacity: 1; }
 
 .agent-box-code {
   position: absolute;
@@ -1831,7 +1796,7 @@ footer {
   top: 0;
   background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
   opacity: 0.85;
-  animation: scanSweep 1.1s linear infinite;
+  animation: scanSweep .42s linear;
 }
 
 @keyframes scanSweep {
@@ -1865,67 +1830,44 @@ footer {
 /* ==========================================================================
    AGENTIC BUILD SWARM OVERLAY & BOTTOM DOCK
    ========================================================================== */
-.agent-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-  overflow: hidden;
-  transition: opacity 0.25s ease;
-}
-
-.agent-overlay.is-hidden {
-  opacity: 0;
-}
-
 .agent-box {
-  position: fixed;
-  border: 1.5px solid var(--agent-color);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--agent-color) 7%, transparent);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  position: absolute;
+  inset: 0;
+  z-index: 4;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  overflow: clip;
+  border: 1px solid var(--agent-color);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--agent-color) 7%, transparent);
+  line-height: 1.15;
+  animation: agent-work .42s ease both;
 }
-
-.agent-box.is-visible {
-  opacity: 1;
+@keyframes agent-work {
+  0%, 100% { opacity: 0; }
+  16%, 80% { opacity: 1; }
 }
-
 .agent-box-tag {
   position: absolute;
-  top: -22px;
   left: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
+  top: 6px;
+  color: var(--agent-color);
+  font: 600 10px var(--font-mono);
+  letter-spacing: 0;
+  background: var(--bg);
+  padding: 3px 6px;
   border-radius: 5px;
-  background: var(--agent-color);
-  color: #07080a;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
-
-.agent-box.tag-bottom .agent-box-tag {
-  top: auto;
-  bottom: -22px;
-}
-
 .agent-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  will-change: transform;
+  position: absolute;
   display: flex;
-  align-items: flex-start;
-  gap: 2px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  top: min(20%, 76px);
+  right: 12px;
+  animation: agent-type .42s ease-out both;
+}
+@keyframes agent-type {
+  from { transform: translate(-24px, 0); }
+  60% { transform: translate(-8px, 2px); }
+  to { transform: translate(0, 0); }
 }
 
 .agent-cursor svg {
@@ -2169,7 +2111,7 @@ footer {
     animation: none;
     opacity: 0.4;
   }
-  .agent-overlay {
+  .agent-box {
     display: none;
   }
 }
@@ -2196,5 +2138,15 @@ footer {
   font: 800 24px var(--font-display);
   letter-spacing: -.04em;
 }
-.project-links strong::after { content: "↗"; color: var(--accent); }
 .project-links span { display: block; margin-top: 10px; color: var(--text-muted); line-height: 1.55; }
+
+.agent-box { text-align: left; text-transform: none; -webkit-text-stroke: 0; }
+.agent-box-code { letter-spacing: normal; font-weight: 500; }
+:is(.hero-role,.hero-actions,.hero-name-lockup,.filter-bar,.telemetry-card) .agent-box-code { display: none; }
+@media (max-width: 720px) {
+  .agent-box-tag { display: none; }
+  .agent-cursor { top: 2px; }
+}
+.hero-role .agent-cursor { top: 0; }
+.hero-role .agent-cursor-label { margin-top: 0; }
+.hero-role .agent-box-tag, .hero-watermark .agent-box-code { display: none; }

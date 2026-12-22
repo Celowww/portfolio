@@ -134,7 +134,7 @@
       'services.s3Item1': 'Кодовый монтаж 4K / 60 FPS, HUD-графика и титры',
       'services.s3Item2': 'Чистый звук, саунд-дизайн и апскейл исходников',
       'services.s3Item3': 'Обложки 2× Retina и адаптация под 5 площадок',
-      'services.cta': 'Обсудить задачу →',
+      'services.cta': 'Обсудить задачу',
 
       'contact.eyebrow': 'ПРЯМАЯ СВЯЗЬ',
       'contact.title': 'Соберём сильный продукт под вашу задачу.',
@@ -150,7 +150,7 @@
       'footer.linksTitle': 'ПРОЕКТЫ И СВЯЗЬ',
       'footer.revaroWeb': 'База REVARO',
       'footer.copy': '© 2026 CELOWWWW · Все права защищены',
-      'footer.top': 'Наверх ↑',
+      'footer.top': 'Наверх',
 
       'dock.building': 'сборка сайта',
       'dock.done': 'сайт собран',
@@ -286,7 +286,7 @@
       'services.s3Item1': 'Code-driven 4K / 60 FPS editing, HUD graphics, and titles',
       'services.s3Item2': 'Clean audio mastering, sound design, and footage upscaling',
       'services.s3Item3': '2× Retina covers adapted for 5 platforms',
-      'services.cta': 'Discuss project →',
+      'services.cta': 'Discuss project',
 
       'contact.eyebrow': 'DIRECT CONNECT',
       'contact.title': "Let's build something strong for your goal.",
@@ -302,7 +302,7 @@
       'footer.linksTitle': 'PROJECTS & LINKS',
       'footer.revaroWeb': 'REVARO Database',
       'footer.copy': '© 2026 CELOWWWW · All rights reserved',
-      'footer.top': 'Back to top ↑',
+      'footer.top': 'Back to top',
 
       'dock.building': 'building site',
       'dock.done': 'build complete',
@@ -538,9 +538,6 @@
 
   class AgentSwarm {
     constructor() {
-      this.overlay = document.getElementById('agent-overlay');
-      this.boxesContainer = document.getElementById('agent-boxes');
-      this.cursorsContainer = document.getElementById('agent-cursors');
       this.phaseLabelEl = document.getElementById('dock-phase-label');
       this.progressTextEl = document.getElementById('dock-progress-text');
       this.builtCountEl = document.getElementById('dock-built-count');
@@ -576,51 +573,29 @@
     }
 
     init() {
-      const count = window.innerWidth < 720 ? 4 : 10;
+      const count = window.innerWidth < 720 ? 3 : 6;
+      this.nearby = new Set();
+      this.observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) this.nearby.add(entry.target);
+          else this.nearby.delete(entry.target);
+        }
+        this.schedule();
+      }, {rootMargin:'100px 0px 180px'});
 
-      for (let i = 0; i < count; i++) {
-        const spec = this.roster[i % this.roster.length];
-        const cursorEl = this.createCursorEl(spec);
+      for (const spec of this.roster.slice(0, count)) {
         const boxEl = this.createBoxEl(spec);
-        this.cursorsContainer.appendChild(cursorEl);
-        this.boxesContainer.appendChild(boxEl);
-
-        const parkX = 36 + i * 70;
-        const parkY = window.innerHeight - 90;
-
-        this.agents.push({
-          spec,
-          cursorEl,
-          boxEl,
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * (window.innerHeight * 0.6),
-          tx: parkX,
-          ty: parkY,
-          parkX,
-          parkY,
-          targetEl: null,
-          codeFull: '',
-          codeTyped: 0,
-          phase: 'idle',
-          timer: 80 + i * 110,
-          speed: 0.14 + Math.random() * 0.04,
-        });
+        boxEl.setAttribute('aria-hidden', 'true');
+        boxEl.append(this.createCursorEl(spec));
+        this.agents.push({spec, boxEl, targetEl:null});
       }
-
       this.bindControls();
-
-      if (this.reducedMotion) {
-        this.completeAllImmediately();
-      } else {
-        this.startFreshBuild(false);
-      }
-
-      this.lastTime = performance.now();
-      this.loop(this.lastTime);
+      if (this.reducedMotion) this.completeAllImmediately();
+      else this.startFreshBuild(false);
     }
 
     createCursorEl(spec) {
-      const el = document.createElement('div');
+      const el = document.createElement('span');
       el.className = 'agent-cursor';
       el.style.setProperty('--agent-color', spec.color);
       el.innerHTML = `
@@ -633,86 +608,77 @@
     }
 
     createBoxEl(spec) {
-      const el = document.createElement('div');
+      const el = document.createElement('span');
       el.className = 'agent-box';
       el.style.setProperty('--agent-color', spec.color);
       el.innerHTML = `
         <span class="agent-box-tag"></span>
-        <div class="agent-box-scan"></div>
-        <div class="agent-box-code"></div>
+        <span class="agent-box-scan"></span>
+        <span class="agent-box-code"></span>
       `;
       return el;
     }
 
     bindControls() {
       this.replayBtn?.addEventListener('click', () => {
-        this.isVisible = true;
-        this.overlay.classList.remove('is-hidden');
-        if (this.eyeEl) this.eyeEl.textContent = '●';
         this.startFreshBuild(true);
       });
-
-      this.skipBtn?.addEventListener('click', () => {
-        this.completeAllImmediately();
-      });
-
+      this.skipBtn?.addEventListener('click', () => this.completeAllImmediately());
       this.hideBtn?.addEventListener('click', () => {
         this.isVisible = !this.isVisible;
-        this.overlay.classList.toggle('is-hidden', !this.isVisible);
         if (this.eyeEl) this.eyeEl.textContent = this.isVisible ? '●' : '○';
+        for (const agent of this.agents) agent.boxEl.hidden = !this.isVisible;
       });
     }
 
-    startFreshBuild(scrollToTop) {
-      this.builtSet.clear();
+    resetBuild() {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.observer.disconnect();
+      this.nearby.clear();
       this.claimedSet.clear();
-
-      this.targets.forEach((el) => {
-        el.classList.remove('is-built', 'is-building', 'just-built');
-        el.classList.add('is-blueprint');
-      });
-
-      this.agents.forEach((agent, i) => {
+      this.builtSet.clear();
+      for (const agent of this.agents) {
+        agent.boxEl.remove();
         agent.targetEl = null;
-        agent.phase = 'idle';
-        agent.timer = 60 + i * 95;
-        agent.boxEl.classList.remove('is-visible');
-        agent.cursorEl.style.opacity = '1';
-      });
+      }
+    }
 
-      if (scrollToTop) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    startFreshBuild(scrollToTop) {
+      this.resetBuild();
+      if (scrollToTop) window.scrollTo({top:0, behavior:'instant'});
+      this.isVisible = true;
+      if (this.eyeEl) this.eyeEl.textContent = '●';
+      for (const el of this.targets) {
+        el.classList.remove('is-built', 'is-building');
+        el.classList.add('is-blueprint');
+        this.observer.observe(el);
       }
       this.updateProgressUI();
     }
 
     completeAllImmediately() {
-      this.targets.forEach((el) => {
+      this.resetBuild();
+      for (const el of this.targets) {
         el.classList.remove('is-blueprint', 'is-building');
         el.classList.add('is-built');
         this.builtSet.add(el);
-      });
-      this.claimedSet.clear();
-      this.agents.forEach((agent) => {
-        agent.targetEl = null;
-        agent.phase = 'standby';
-        agent.boxEl.classList.remove('is-visible');
-        agent.cursorEl.style.opacity = '0';
-      });
+      }
       this.updateProgressUI();
     }
 
     updateDockLabels() {
       this.updateProgressUI();
       for (const agent of this.agents) {
-        if (agent.phase === 'building') {
-          const tag = agent.boxEl.querySelector('.agent-box-tag');
-          if (tag) {
-            const verb = agent.spec.verbs[currentLang] || agent.spec.verbs.ru;
-            tag.textContent = `${agent.spec.name} · ${verb}`;
-          }
-        }
+        if (!agent.targetEl) continue;
+        // Switching languages replaces the text nodes of some targets.
+        if (!agent.boxEl.isConnected) agent.targetEl.append(agent.boxEl);
+        this.label(agent);
       }
+    }
+
+    label({spec, boxEl}) {
+      boxEl.querySelector('.agent-box-tag').textContent = spec.verbs[currentLang] || spec.verbs.ru;
     }
 
     updateProgressUI() {
@@ -732,135 +698,53 @@
       this.liveDot?.classList.toggle('is-paused', isDone);
     }
 
-    getUnbuiltVisibleTargets() {
-      const vh = window.innerHeight;
-      return this.targets.filter((el) => {
-        if (this.builtSet.has(el) || this.claimedSet.has(el)) return false;
-        if (el.classList.contains('is-hidden')) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.width > 30 && rect.height > 16 && rect.bottom > 40 && rect.top < vh - 20;
-      });
+    schedule() {
+      if (!this.frame) this.frame = requestAnimationFrame(now => this.build(now));
     }
 
-    pickNextBlock(agent) {
-      const visible = this.getUnbuiltVisibleTargets();
-      if (!visible.length) {
-        agent.phase = 'standby';
-        agent.cursorEl.style.opacity = '0';
-        agent.boxEl.classList.remove('is-visible');
-        return;
-      }
-
-      // Build top-to-bottom naturally
-      visible.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-      const chosen = visible[0];
-      this.claimedSet.add(chosen);
-
-      const rect = chosen.getBoundingClientRect();
-      agent.targetEl = chosen;
-      const rawX = rect.left + Math.min(rect.width * 0.38, rect.width - 24);
-      agent.tx = Math.max(12, Math.min(rawX, window.innerWidth - 130));
-      agent.ty = rect.top + Math.min(rect.height * 0.42, rect.height - 20);
-      agent.codeFull = BUILD_SNIPPETS[chosen.dataset.agentTarget] || 'compileComponent({ ready: true })';
-      agent.codeTyped = 0;
-      agent.phase = 'moving';
-      agent.cursorEl.style.opacity = '1';
-      agent.boxEl.classList.remove('is-visible');
-    }
-
-    loop(now) {
-      const dt = Math.min(now - this.lastTime, 64);
-      this.lastTime = now;
-
-      if (this.isVisible) {
-        for (const agent of this.agents) {
-          if (agent.phase === 'idle' || agent.phase === 'standby') {
-            agent.timer -= dt;
-            if (agent.timer <= 0) {
-              this.pickNextBlock(agent);
-              if (agent.phase === 'standby') {
-                agent.timer = 260;
-              }
-            }
-          } else if (agent.phase === 'moving') {
-            const dx = agent.tx - agent.x;
-            const dy = agent.ty - agent.y;
-            agent.x += dx * agent.speed * (dt / 16);
-            agent.y += dy * agent.speed * (dt / 16);
-
-            if (Math.hypot(dx, dy) < 8) {
-              agent.phase = 'building';
-              agent.targetEl.classList.remove('is-blueprint');
-              agent.targetEl.classList.add('is-building');
-              this.showBoxFor(agent);
-            }
-          } else if (agent.phase === 'building') {
-            this.positionBox(agent);
-            // Type code characters rapidly
-            agent.codeTyped += dt * 0.068;
-            const chars = Math.min(Math.floor(agent.codeTyped), agent.codeFull.length);
-            const codeEl = agent.boxEl.querySelector('.agent-box-code');
-            if (codeEl) {
-              codeEl.textContent = agent.codeFull.slice(0, chars);
-            }
-
-            // Subtle jitter while "typing"
-            const jitterX = Math.sin(now * 0.025 + agent.parkX) * 2.2;
-            const jitterY = Math.cos(now * 0.02 + agent.parkX) * 1.6;
-            agent.cursorEl.style.transform = `translate3d(${(agent.x + jitterX).toFixed(1)}px, ${(agent.y + jitterY).toFixed(1)}px, 0)`;
-
-            if (chars >= agent.codeFull.length && agent.codeTyped >= agent.codeFull.length + 14) {
-              // Finalize block materialization!
-              const el = agent.targetEl;
-              el.classList.remove('is-blueprint', 'is-building');
-              el.classList.add('is-built', 'just-built');
-              setTimeout(() => el.classList.remove('just-built'), 700);
-
-              this.builtSet.add(el);
-              this.claimedSet.delete(el);
-              agent.boxEl.classList.remove('is-visible');
-              agent.targetEl = null;
-              agent.phase = 'idle';
-              agent.timer = 90 + Math.random() * 140;
-              this.updateProgressUI();
-            }
-            continue;
+    build(now) {
+      this.frame = 0;
+      let changed = false;
+      for (const agent of this.agents) {
+        const el = agent.targetEl;
+        if (!el) continue;
+        const progress = (now - agent.start) / 420;
+        if (progress < 1 && this.nearby.has(el)) {
+          const chars = Math.floor(Math.min(1, progress * 1.2) * agent.code.length);
+          if (chars !== agent.chars) {
+            agent.chars = chars;
+            agent.line.textContent = agent.code.slice(0, chars);
           }
-
-          agent.cursorEl.style.transform = `translate3d(${agent.x.toFixed(1)}px, ${agent.y.toFixed(1)}px, 0)`;
+          continue;
         }
+        agent.boxEl.remove();
+        agent.targetEl = null;
+        el.classList.replace('is-building', 'is-built');
+        this.claimedSet.delete(el);
+        this.builtSet.add(el);
+        this.nearby.delete(el);
+        this.observer.unobserve(el);
+        changed = true;
       }
-
-      requestAnimationFrame((t) => this.loop(t));
-    }
-
-    showBoxFor(agent) {
-      if (!agent.targetEl) return;
-      this.positionBox(agent);
-      const tag = agent.boxEl.querySelector('.agent-box-tag');
-      if (tag) {
-        const verb = agent.spec.verbs[currentLang] || agent.spec.verbs.ru;
-        tag.textContent = `${agent.spec.name} · ${verb}`;
+      if (changed) this.updateProgressUI();
+      // The box and pointer share the target's coordinate system, including during native scrolling.
+      for (const el of this.nearby) {
+        if (this.claimedSet.has(el) || this.builtSet.has(el)) continue;
+        const agent = this.agents.find(a => !a.targetEl);
+        if (!agent) break;
+        this.claimedSet.add(el);
+        agent.targetEl = el;
+        agent.start = now;
+        agent.code = BUILD_SNIPPETS[el.dataset.agentTarget] || 'compileComponent()';
+        agent.chars = 0;
+        agent.line = agent.boxEl.querySelector('.agent-box-code');
+        agent.line.textContent = '';
+        this.label(agent);
+        agent.boxEl.hidden = !this.isVisible;
+        el.classList.replace('is-blueprint', 'is-building');
+        el.append(agent.boxEl);
       }
-      const codeEl = agent.boxEl.querySelector('.agent-box-code');
-      if (codeEl) codeEl.textContent = '';
-      agent.boxEl.classList.add('is-visible');
-    }
-
-    positionBox(agent) {
-      if (!agent.targetEl) return;
-      const rect = agent.targetEl.getBoundingClientRect();
-      if (rect.bottom < 30 || rect.top > window.innerHeight - 20) {
-        agent.boxEl.classList.remove('is-visible');
-        return;
-      }
-      const pad = 4;
-      agent.boxEl.style.left = `${rect.left - pad}px`;
-      agent.boxEl.style.top = `${rect.top - pad}px`;
-      agent.boxEl.style.width = `${rect.width + pad * 2}px`;
-      agent.boxEl.style.height = `${rect.height + pad * 2}px`;
-      const placeBottom = rect.top < 95 || agent.targetEl.dataset.agentTarget === 'hero-name';
-      agent.boxEl.classList.toggle('tag-bottom', placeBottom);
+      if (this.claimedSet.size) this.schedule();
     }
   }
 
@@ -938,7 +822,7 @@
         const doc = document.documentElement;
         const max = doc.scrollHeight - doc.clientHeight;
         const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        progressBar.style.width = `${pct.toFixed(1)}%`;
+        progressBar.style.transform = `scaleX(${pct / 100})`;
       };
       window.addEventListener('scroll', updateScroll, { passive: true });
       updateScroll();

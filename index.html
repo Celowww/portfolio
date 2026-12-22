@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <!-- Top scroll progress indicator -->
@@ -26,12 +26,6 @@
   <!-- Architectural grid background -->
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-ambient" aria-hidden="true"></div>
-
-  <!-- Live Agent Swarm Overlay -->
-  <div id="agent-overlay" class="agent-overlay" aria-hidden="true">
-    <div id="agent-boxes" class="agent-boxes"></div>
-    <div id="agent-cursors" class="agent-cursors"></div>
-  </div>
 
   <!-- Top Floating Pill Navbar -->
   <header class="navbar-wrap">
@@ -267,8 +261,8 @@
           </a>
         </div>
 
-        <div class="flagship-card card" data-agent-target="flagship-main">
-          <div class="flagship-top">
+        <div class="flagship-card card">
+          <div class="flagship-top" data-agent-target="flagship-main">
             <div>
               <span class="flagship-tag" data-i18n="flagship.badge">LIVE ECOSYSTEM // PRODUCTION</span>
               <h3 class="flagship-name" data-i18n="flagship.cardTitle">REVARO Cars — 6-слойный конвейер контента и автоматизации</h3>
@@ -532,7 +526,7 @@
             <div class="sys-tags">
               <span class="chip">Telegram API</span>
               <span class="chip">Python</span>
-              <span class="chip">CSV → Render</span>
+              <span class="chip">CSV · Render</span>
             </div>
           </article>
 
@@ -602,7 +596,7 @@
               <li data-i18n="services.s1Item3">Интеграция ИИ-моделей в ваш рабочий процесс</li>
             </ul>
             <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу →
+              Обсудить задачу
             </a>
           </article>
 
@@ -618,7 +612,7 @@
               <li data-i18n="services.s2Item3">Готовый чистый код и помощь с публикацией в сеть</li>
             </ul>
             <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу →
+              Обсудить задачу
             </a>
           </article>
 
@@ -634,7 +628,7 @@
               <li data-i18n="services.s3Item3">Обложки 2× Retina и адаптация под 5 площадок</li>
             </ul>
             <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу →
+              Обсудить задачу
             </a>
           </article>
         </div>
@@ -712,7 +706,7 @@
             <li>
               <a href="https://celowww.github.io/revaro-ai/">
                 <span>REVARO AI</span>
-                <span class="footer-handle">AI Lab ↗</span>
+                <span class="footer-handle">AI Lab</span>
               </a>
             </li>
             <li>
@@ -735,7 +729,7 @@
 
       <div class="footer-bottom">
         <span class="footer-copy" data-i18n="footer.copy">© 2026 CELOWWWW · Все права защищены</span>
-        <a href="#top" class="footer-top-btn" data-i18n="footer.top">Наверх ↑</a>
+        <a href="#top" class="footer-top-btn" data-i18n="footer.top">Наверх</a>
       </div>
     </div>
   </footer>
@@ -793,6 +787,6 @@
     </div>
   </aside>
 
-  <script src="./app.js?v=2" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </body>
 </html>
