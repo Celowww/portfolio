@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:" />
   <title>PORTFOLIO</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta name="description" content="Портфолио celowwww (@celowwww): AI-агенты и автоматизация, сайты под ключ, Telegram-боты и моушн-продакшн 60 FPS." />
@@ -15,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <!-- Top scroll progress indicator -->
@@ -250,15 +252,26 @@
           <span class="eyebrow" data-i18n="flagship.eyebrow">ФЛАГМАНСКИЙ ПРОЕКТ</span>
           <h2 class="section-title" data-i18n="flagship.title">REVARO — автономная медиа-экосистема</h2>
           <p class="section-subtitle" data-i18n="flagship.subtitle">
-            Собственный автомедиа-проект полного цикла: от отбора 4K-исходников и кодового монтажа на Remotion до публикации через 5 официальных API.
+            У REVARO два направления. В Cars я собираю базу цен и выпускаю видео об автомобилях. В AI показываю, как разрабатывать приложения с нейросетями и создавать видео от промпта до монтажа.
           </p>
+        </div>
+
+        <div class="project-links">
+          <a href="https://celowww.github.io/revaro/">
+            <strong>REVARO Cars</strong>
+            <span data-i18n="flagship.cars">База цен на автомобили в России, сравнение моделей и расчёт расходов</span>
+          </a>
+          <a href="https://celowww.github.io/revaro-ai/">
+            <strong>REVARO AI</strong>
+            <span data-i18n="flagship.ai">Разработка с ИИ, генерация видео и библиотека промптов</span>
+          </a>
         </div>
 
         <div class="flagship-card card" data-agent-target="flagship-main">
           <div class="flagship-top">
             <div>
               <span class="flagship-tag" data-i18n="flagship.badge">LIVE ECOSYSTEM // PRODUCTION</span>
-              <h3 class="flagship-name" data-i18n="flagship.cardTitle">REVARO — 6-слойный конвейер контента и автоматизации</h3>
+              <h3 class="flagship-name" data-i18n="flagship.cardTitle">REVARO Cars — 6-слойный конвейер контента и автоматизации</h3>
               <p class="flagship-desc" data-i18n="flagship.cardDesc">
                 Единая система, в которой ИИ-агенты, Python-скрипты и React/Remotion-студия работают как слаженный продакшн: готовят видео 4K/60 FPS, собирают обложки, обновляют прайс-базу и выкладывают релизы на 5 платформ.
               </p>
@@ -345,7 +358,7 @@
                 data-title="BMW — Звук громче слов"
                 data-meta="МАНИФЕСТ · 60 FPS"
               >
-                <img src="./assets/revaro-bmw-manifesto.jpg" alt="REVARO — BMW Manifesto 60 FPS" loading="eager" />
+                <img src="./assets/revaro-bmw-manifesto.jpg" alt="REVARO — BMW Manifesto 60 FPS" loading="lazy" />
                 <video class="showcase-preview-video" src="./assets/revaro-bmw-manifesto.mp4" muted loop playsinline preload="none"></video>
                 <span class="showcase-play" aria-hidden="true">▶</span>
                 <div class="showcase-overlay">
@@ -362,7 +375,7 @@
                 data-title="BMW M5 G90 · 727 л.с."
                 data-meta="РАЗБОР · REMOTION 4K"
               >
-                <img src="./assets/revaro-bmw-m5.jpg" alt="REVARO — BMW M5 G90 60 FPS" loading="eager" />
+                <img src="./assets/revaro-bmw-m5.jpg" alt="REVARO — BMW M5 G90 60 FPS" loading="lazy" />
                 <video class="showcase-preview-video" src="./assets/revaro-bmw-m5.mp4" muted loop playsinline preload="none"></video>
                 <span class="showcase-play" aria-hidden="true">▶</span>
                 <div class="showcase-overlay">
@@ -379,7 +392,7 @@
                 data-title="Li Auto New L6 · РФ"
                 data-meta="РАЗБОР · REMOTION 4K"
               >
-                <img src="./assets/revaro-li-l6.jpg" alt="REVARO — Li Auto L6 60 FPS" loading="eager" />
+                <img src="./assets/revaro-li-l6.jpg" alt="REVARO — Li Auto L6 60 FPS" loading="lazy" />
                 <video class="showcase-preview-video" src="./assets/revaro-li-l6.mp4" muted loop playsinline preload="none"></video>
                 <span class="showcase-play" aria-hidden="true">▶</span>
                 <div class="showcase-overlay">
@@ -697,6 +710,12 @@
               </a>
             </li>
             <li>
+              <a href="https://celowww.github.io/revaro-ai/">
+                <span>REVARO AI</span>
+                <span class="footer-handle">AI Lab ↗</span>
+              </a>
+            </li>
+            <li>
               <a href="https://t.me/revarocars" target="_blank" rel="noopener noreferrer">
                 <span>REVARO Telegram</span>
                 <span class="footer-handle">@revarocars</span>
@@ -774,6 +793,6 @@
     </div>
   </aside>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=2" defer></script>
 </body>
 </html>

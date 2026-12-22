@@ -2173,3 +2173,28 @@ footer {
     display: none;
   }
 }
+
+.project-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.project-links a {
+  text-decoration: none;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--bg-card), var(--bg-elevated));
+  transition: border-color .2s;
+}
+.project-links a:is(:hover, :focus-visible) { border-color: var(--accent); }
+.project-links strong {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+  font: 800 24px var(--font-display);
+  letter-spacing: -.04em;
+}
+.project-links strong::after { content: "↗"; color: var(--accent); }
+.project-links span { display: block; margin-top: 10px; color: var(--text-muted); line-height: 1.55; }
