@@ -1802,7 +1802,7 @@ footer {
   top: 0;
   background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
   opacity: 0.85;
-  animation: scanSweep calc(var(--build-time) - var(--approach-time)) var(--approach-time) linear both;
+  animation: scanSweep calc(var(--build-time) - var(--approach-time)) calc(var(--approach-time) - var(--elapsed, 0ms)) linear both;
 }
 
 @keyframes scanSweep {
@@ -1846,7 +1846,7 @@ footer {
   border-radius: 10px;
   background: color-mix(in srgb, var(--agent-color) 7%, transparent);
   line-height: 1.15;
-  animation: agent-work var(--build-time) ease both;
+  animation: agent-work var(--build-time) calc(0ms - var(--elapsed, 0ms)) ease both;
 }
 @keyframes agent-work {
   0%, 100% { opacity: 0; }
@@ -1868,7 +1868,7 @@ footer {
   display: flex;
   top: min(20%, 76px);
   right: 12px;
-  animation: agent-type var(--build-time) ease-out both;
+  animation: agent-type var(--build-time) calc(0ms - var(--elapsed, 0ms)) ease-out both;
 }
 @keyframes agent-type {
   from { transform: translate(-80%, -18px); }

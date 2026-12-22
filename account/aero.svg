@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 460" fill="none">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#be7632" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#ce8848"/>
+      <stop offset=".39" stop-color="#ffe4af"/>
+      <stop offset=".61" stop-color="#a46430"/>
+      <stop offset=".83" stop-color="#ffc16e"/>
+      <stop offset="1" stop-color="#e18c3a" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#ffdea1"/>
+      <stop offset=".52" stop-color="#b66b28" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#a44d10" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="haze"><stop stop-color="#cb7a20" stop-opacity=".28"/><stop offset="1" stop-color="#bd681c" stop-opacity="0"/></radialGradient>
+    <path id="roof" d="M-50 325C50 314 39 282 128 270 S198 262 267 219 Q342 172 446 215 T672 229"/>
+    <path id="belt" d="M-40 347 Q58 349 87 313 C122 269 169 270 228 284 S365 291 444 262 S572 263 660 231"/>
+    <g id="flow" stroke="url(#metal)" stroke-width=".85">
+      <use xlink:href="#roof"/>
+      <use xlink:href="#roof" transform="translate(-2 -4)"/>
+      <use xlink:href="#roof" transform="translate(-4 -8)"/>
+      <use xlink:href="#roof" transform="translate(-6 -12)"/>
+    </g>
+    <g id="ribs" stroke="url(#metal)" stroke-width="1">
+      <use xlink:href="#belt"/>
+      <use xlink:href="#belt" transform="translate(2 3)"/>
+      <use xlink:href="#belt" transform="translate(4 6)"/>
+      <use xlink:href="#belt" transform="translate(6 9)"/>
+    </g>
+    <g id="wheel" stroke="url(#rim)">
+      <circle r="59" stroke-width="1.6"/>
+      <circle r="54" opacity=".38"/>
+      <circle r="48" stroke-dasharray="1 4" stroke-width="5"/>
+      <circle r="41" opacity=".6"/>
+      <circle r="36" opacity=".2"/>
+    </g>
+    <filter id="bloom" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="371" cy="232" rx="340" ry="180" fill="url(#haze)"/>
+  <g stroke="url(#metal)">
+    <use xlink:href="#roof" stroke-width="6" filter="url(#bloom)"/>
+    <use xlink:href="#roof" stroke-width="2.5"/>
+    <use xlink:href="#flow" transform="translate(0 -5)" opacity=".74"/>
+    <use xlink:href="#flow" transform="translate(-8 -22)" opacity=".48"/>
+    <use xlink:href="#flow" transform="translate(-16 -40)" opacity=".28"/>
+    <use xlink:href="#flow" transform="translate(-24 -60)" opacity=".15"/>
+    <use xlink:href="#flow" transform="translate(-32 -83)" opacity=".08"/>
+    <path d="M212 269 Q341 156 477 246 L201 271 M310 261 337 212" opacity=".75"/>
+    <use xlink:href="#belt" stroke-width="2"/>
+    <use xlink:href="#ribs" transform="translate(0 3)" opacity=".56"/>
+    <use xlink:href="#ribs" transform="translate(9 17)" opacity=".34"/>
+    <use xlink:href="#ribs" transform="translate(19 32)" opacity=".17"/>
+    <path d="M-20 354 H92 M237 363 Q316 363 427 336 M225 371 Q334 370 438 349 M-60 395 Q350 396 670 374" opacity=".8"/>
+  </g>
+  <use xlink:href="#wheel" x="170" y="354"/>
+  <use xlink:href="#wheel" x="508" y="332"/>
+  <path d="M-10 317 98 300 78 314Z" fill="#ffae52" filter="url(#bloom)"/>
+  <path d="M23 317 99 300 77 310Z" fill="#fff5ce"/>
+</svg>

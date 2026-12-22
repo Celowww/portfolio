@@ -22,12 +22,14 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
 .channel-cover{position:relative;isolation:isolate;padding:42px;display:flex;flex-direction:column;justify-content:space-between;background:#0a0b0f;overflow:hidden}
 .channel-cover h1{font-size:clamp(72px,8vw,108px);line-height:1;letter-spacing:-.075em;margin:10px 0 auto}
 .channel-cover p{color:#eee;font-size:16px;margin:0}
-.channel-cover .art{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0d10 4%,transparent 42%,#0a0a0b33 72%,#0a0a0b 96%),url(m5-solo.webp) 52% 65% / auto 68% no-repeat,radial-gradient(ellipse at center,#71492c,#0d0d10 68%)}
+.channel-cover .art{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0d10 3%,transparent 34%,transparent 75%,#0b0b0f 95%),url(aero.svg) center 62% / 112% auto no-repeat,#0e0d0e}
 [data-channel=ai] .art{background:linear-gradient(180deg,#12111b 3%,transparent 62%,#11111b 96%),url(signal.svg) center / cover,radial-gradient(ellipse at 60% 50%,#49437e,#11111b)}
 [data-channel=ai] .profile-banner{--art:url(signal.svg)}
 @media(prefers-reduced-motion:no-preference){
  .art,#content{animation:appear .24s ease-out}
  [data-channel=ai] .art{animation:drift 12s ease-in-out infinite alternate}
+ [data-channel=cars] .art{animation:wind 12s ease-in-out infinite alternate}
+ @keyframes wind{from{transform:scale(1.02) translateX(1%)}to{transform:scale(1.075) translateX(-1%)}}
  @keyframes appear{from{opacity:.5;translate:0 4px}}
  @keyframes drift{to{transform:scale(1.15) rotate(4deg)}}
 }
@@ -41,7 +43,7 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
  .channel-cover{padding:20px;min-height:148px}
  .channel-cover h1{font-size:46px;margin:4px 0 16px}
  .channel-cover p{font-size:13px}
- .channel-cover .art{background:linear-gradient(90deg,#090a0d 0%,transparent 70%),linear-gradient(0deg,#090a0d,transparent 55%),url(m5-solo.webp) 84% center/auto 115% no-repeat}
+ [data-channel=cars] .channel-cover .art{background:linear-gradient(90deg,#090a0d 0%,transparent 70%),linear-gradient(0deg,#090a0d,transparent 35%),url(aero.svg) right 64% / 94% auto no-repeat}
  #login{padding:23px}
  #login label{margin:15px 0}
  #login input{padding:11px}

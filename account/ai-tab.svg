@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="violet" x2=".4" y2="1"><stop stop-color="#e0e6ff"/><stop offset="1" stop-color="#9390ff"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="31" fill="url(#violet)"/>
+  <path d="M30 9Q33 31 54 34Q33 37 30 56Q27 37 8 34Q27 31 30 9M46 9Q47 16 54 17Q47 18 46 25Q45 18 38 17Q45 16 46 9" fill="#18142f"/>
+</svg>

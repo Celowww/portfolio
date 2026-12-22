@@ -11,6 +11,9 @@ const notes = new Map();
 const pair = [null,null];
 let channel='cars', channels, scene;
 const views=new Map();
+function tabTitle(section){
+  document.title='REVARO '+(channel==='ai'?'AI':'Auto')+' · '+section;
+}
 function setChannel(next){
   if(channel===next)return;
   if(data){
@@ -29,7 +32,8 @@ function setChannel(next){
   taskSeed=null;
   const ai=channel==='ai';
   document.body.dataset.channel=channel;
-  document.querySelector('link[rel=icon]').href=ai?'ai.jpg':'auto.jpg';
+  document.querySelector('link[rel=icon]').href=ai?'ai-tab.png':'auto-tab.png';
+  if(!data)tabTitle('Вход');
   $('channelTitle').textContent=ai?'AI':'Авто';
   $('features').textContent=ai?'Аналитика, идеи и сценарии':'Аналитика, идеи и производство';
   for(const tab of $('channels').children)tab.setAttribute('aria-pressed',String(tab.dataset.key===channel));
@@ -122,7 +126,7 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   $('sync').title='';
   $('error').textContent='';
   selected='youtube'; active='Главная'; pair.fill(null);
-  document.title = 'CELOWWWW · Вход';
+  tabTitle('Вход');
 }
 $('exit').onclick = () => {
   request('auth/v1/logout?scope=local','POST').catch(()=>{});
@@ -387,7 +391,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   $('sync').textContent=data.updated?'Обновлено '+when(data.updated):'Ждём первый замер';
   $('sync').title=data.hourly?.at?'Последний сбор в облаке '+when(data.hourly.at):'';
   scene?.stop();scene=null;
-  document.title='REVARO '+(channel==='ai'?'AI':'Авто')+' · '+active;
+  tabTitle(active);
   const unread=activity().filter(e=>e.end.x>readAt).length;
   const sections={
     'Главная':overview,

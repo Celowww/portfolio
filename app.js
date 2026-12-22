@@ -558,6 +558,7 @@
       this.targets = Array.from(document.querySelectorAll('[data-agent-target]'));
       this.builtSet = new Set();
       this.claimedSet = new Set();
+      this.partial = new Map();
       this.agents = [];
 
       this.roster = [
@@ -608,6 +609,15 @@
         this.agents.push(agent);
         for (const key of roles[spec.name]) this.assignments.set(key, agent);
       }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(this.frame);
+          this.frame = 0;
+          for (const agent of this.agents) {
+            if (agent.targetEl) this.pauseTarget(agent);
+          }
+        } else this.schedule();
+      });
       this.bindControls();
       if (this.reducedMotion) this.completeAllImmediately();
       else this.startFreshBuild(false);
@@ -657,6 +667,7 @@
       this.nearby.clear();
       this.nextArrival = 0;
       this.claimedSet.clear();
+      this.partial.clear();
       this.builtSet.clear();
       for (const agent of this.agents) {
         agent.boxEl.remove();
@@ -704,10 +715,14 @@
     updateProgressUI() {
       const total = this.targets.length || 1;
       const built = this.builtSet.size;
-      const pct = Math.round((built / total) * 100);
+      let completed = built;
+      for (const fraction of this.partial.values()) completed += fraction;
+      const pct = built === total ? 100 : Math.min(99, Math.floor(completed / total * 100));
       const isDone = built >= total;
       const dict = TRANSLATIONS[currentLang];
 
+      if (this.lastProgress === pct && this.lastBuilt === built && this.lastLang === currentLang) return;
+      this.lastProgress = pct; this.lastBuilt = built; this.lastLang = currentLang;
       if (this.builtCountEl) this.builtCountEl.textContent = String(built);
       if (this.totalCountEl) this.totalCountEl.textContent = String(total);
       if (this.progressTextEl) this.progressTextEl.textContent = `${pct}%`;
@@ -719,7 +734,14 @@
     }
 
     schedule() {
-      if (!this.frame) this.frame = requestAnimationFrame(now => this.build(now));
+      if (!document.hidden && !this.frame) this.frame = requestAnimationFrame(now => this.build(now));
+    }
+
+    pauseTarget(agent) {
+      // Keep the last rendered frame per element. A role can work on other sections meanwhile.
+      this.claimedSet.delete(agent.targetEl);
+      agent.boxEl.remove();
+      agent.targetEl = null;
     }
 
     build(now) {
@@ -728,9 +750,15 @@
       for (const agent of this.agents) {
         const el = agent.targetEl;
         if (!el) continue;
+        if (!this.nearby.has(el)) {
+          this.pauseTarget(agent);
+          continue;
+        }
         const elapsed = now - agent.start;
         const progress = elapsed / agent.duration;
-        if (progress < 1 && this.nearby.has(el)) {
+        if (progress < 1) {
+          this.partial.set(el, progress);
+          changed = true;
           const chars = Math.min(agent.code.length, Math.floor(Math.max(0, elapsed - APPROACH_MS) * CHARS_PER_MS));
           if (chars !== agent.chars) {
             agent.chars = chars;
@@ -740,11 +768,7 @@
         }
         agent.boxEl.remove();
         agent.targetEl = null;
-        if (progress < 1) {
-          el.classList.replace('is-building', 'is-blueprint');
-          this.claimedSet.delete(el);
-          continue;
-        }
+        this.partial.delete(el);
         el.classList.replace('is-building', 'is-built');
         this.claimedSet.delete(el);
         this.builtSet.add(el);
@@ -756,21 +780,25 @@
       // The box and pointer share the target's coordinate system, including during native scrolling.
       for (const el of this.nearby) {
         if (this.claimedSet.has(el) || this.builtSet.has(el)) continue;
-        if (now < this.nextArrival || (window.innerWidth < 720 && this.claimedSet.size >= 4)) break;
+        if (window.innerWidth < 720 && this.claimedSet.size >= 4) break;
+        if (!this.partial.has(el) && now < this.nextArrival) continue;
         const agent = this.assignments.get(el.dataset.agentTarget) || this.agents[0];
         if (agent.targetEl) continue;
-        this.nextArrival = now + 205 / BUILD_SPEED;
+        if (!this.partial.has(el)) this.nextArrival = now + 205 / BUILD_SPEED;
         this.claimedSet.add(el);
         agent.targetEl = el;
-        agent.start = now;
         agent.code = BUILD_SNIPPETS[el.dataset.agentTarget] || 'compileComponent()';
         // Keep the cursor, typing and final hold on the same clock.
         agent.duration = APPROACH_MS + agent.code.length / CHARS_PER_MS + 320 / BUILD_SPEED;
+        const offset = (this.partial.get(el) || 0) * agent.duration;
+        agent.start = now - offset;
+        this.partial.set(el, offset / agent.duration);
+        agent.boxEl.style.setProperty('--elapsed', offset + 'ms');
         agent.boxEl.style.setProperty('--approach-time', APPROACH_MS + 'ms');
         agent.boxEl.style.setProperty('--build-time', agent.duration + 'ms');
-        agent.chars = 0;
+        agent.chars = Math.min(agent.code.length, Math.floor(Math.max(0, offset - APPROACH_MS) * CHARS_PER_MS));
         agent.line = agent.boxEl.querySelector('.agent-box-code');
-        agent.line.textContent = '';
+        agent.line.textContent = agent.code.slice(0, agent.chars);
         this.label(agent);
         agent.boxEl.hidden = !this.isVisible;
         el.classList.replace('is-blueprint', 'is-building');
