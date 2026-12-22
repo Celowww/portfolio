@@ -2163,3 +2163,4 @@ footer {
 :is(.hero-name-lockup,.hero-manifesto,.hero-actions) .agent-cursor { top: -22px; }
 .hero-manifesto .agent-box-code { bottom: -16px; }
 .hero-name-lockup .agent-box-tag, .hero-manifesto .agent-box-tag { top: -12px; }
+.nav-brand { touch-action: manipulation; user-select: none; -webkit-user-select: none; }

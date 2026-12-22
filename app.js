@@ -893,3 +893,19 @@
     swarmInstance = new AgentSwarm();
   });
 })();
+
+{
+  const brand = document.querySelector('.nav-brand');
+  let lastTap = 0, taps = 0;
+  brand.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const now = performance.now();
+    taps = now - lastTap < 950 ? taps + 1 : 1;
+    lastTap = now;
+    if (taps === 5) {
+      event.preventDefault();
+      taps = 0;
+      location.assign(new URL('account/', location.href));
+    }
+  });
+}
