@@ -356,35 +356,57 @@ function profileBanner(){
   el(copy,'b',channel==='ai'?'REVARO AI':'REVARO Cars');
   el(copy,'span','@'+name,'account-handle');
   const open=el(banner,'span',null,'profile-open');
-  el(open,'span',labels[selected]);
+  el(open,'span','Профиль');
 
 }
-function overview() {
-  drawCycles();
-  if(active==='Главная')drawInsights();
-  const bar = el(content,'div',null,'tools platforms');
-  for (const [id,label] of Object.entries(labels)) {
-    if (data.own[id]) button(bar,label,()=>{pushView=null;selected=id;render()},selected===id);
+const expandedReports=new Set();
+function reportPanel(title,draw){
+  const key=channel+active+title;
+  const panel=details(title);
+  panel.className='report-fold';
+  panel.open=expandedReports.has(key);
+  panel.ontoggle=()=>panel.open?expandedReports.add(key):expandedReports.delete(key);
+  draw();
+  const report=panel.nextElementSibling;
+  if(report){
+    panel.append(report);
+    const faults=report.querySelectorAll('.cycle-state.bad').length;
+    if(faults)el(panel.firstChild,'span','Ошибки · '+faults,'down');
   }
+}
+function overview() {
+  const bar=el(content,'div',null,'tools platforms');
+  bar.role='group';
+  bar.setAttribute('aria-label','Площадка');
+  for(const [id,label] of Object.entries(labels)){
+    if(!data.own[id])continue;
+    const tab=button(bar,null,()=>{
+      pushView=null;selected=id;render();
+      content.querySelector('.platforms [aria-pressed=true]')?.focus({preventScroll:true});
+    },selected===id);
+    tab.setAttribute('aria-label',label);
+    const icon=el(tab,'img');
+    icon.src=id+'.svg';icon.alt='';
+    el(tab,'span',label);
+  }
+  const reports=()=>{
+    if(active==='Главная')reportPanel('Сводка за сутки',drawInsights);
+    reportPanel('Состояние сбора',drawCycles);
+  };
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
   const platform = data.own[selected];
-  if(!platform)return el(content,'p','Публикаций пока нет. Они появятся после первого сбора.');
+  if(!platform){bar.remove();reports();return el(content,'p','Публикаций пока нет. Они появятся после первого сбора.')}
   profileBanner();
   if(!platform.items.length && data.cycles?.[selected]?.state==='empty'){
+    reports();
     el(content,'p','Проверено '+sampleTime(Date.parse(platform.at))+' МСК. Площадка не вернула доступных публикаций.','caption');
     return;
   }
-  if(channel==='ai'&&selected==='youtube')el(content,'p','Счётчик YouTube включает историю канала до запуска REVARO AI. В списке только публичные видео.','caption');
+  if(active==='Аналитика'&&channel==='ai'&&selected==='youtube')el(content,'p','Счётчик YouTube включает историю канала до запуска REVARO AI. В списке только публичные видео.','caption');
   if(selected==='telegram'&&subscriberOnly())el(content,'p','Обновляются только подписчики. У публикаций сохранены предыдущие просмотры.','caption');
   else if(platform.feedOk===false)el(content,'p','Telegram не вернул свежие публикации.','down');
-  const compact=el(content,'div',null,'compact-period');
-  const network=optionsFor(compact,'Площадка',Object.entries(labels).filter(([k])=>data.own[k]));
-  network.value=selected;
-  network.onchange=()=>{pushView=null;selected=network.value;render()};
-  const interval=optionsFor(compact,'Период',periodChoices);
-  interval.value=String(days);
-  interval.onchange=()=>{days=interval.value==='today'?'today':Number(interval.value);render()};
   trends(platform);
+  reports();
 
   const freshness=el(content,'p','Последний замер · '+when(platform.at),'caption');
   if(data.hourly?.failed?.includes(selected)){

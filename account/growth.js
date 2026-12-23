@@ -27,8 +27,15 @@ function growth(platform){
     if(!c){el(card,'p','Один замер · '+stamp(pts[0].x)+' МСК');return}
     const pct=c.start.y&&c.diff?'  ·  '+signed(c.diff/c.start.y*100)+'%':'';
     el(card,'b',c.diff?signed(c.diff)+pct:'Без изменений',direction(c.diff));
-    el(card,'p','Было '+format(c.start.y));
-    el(card,'p',c.range,'event');
+    if(active==='Главная'){
+      const change=el(card,'details',null,'measure-details');
+      el(change,'summary','Замеры');
+      el(change,'p','Было '+format(c.start.y));
+      el(change,'p',c.range,'event');
+    }else{
+      el(card,'p','Было '+format(c.start.y));
+      el(card,'p',c.range,'event');
+    }
   }
   const views=seriesOf(platform.timeline,'views');
   if(views.length)figure('Просмотры канала',views,'blue');

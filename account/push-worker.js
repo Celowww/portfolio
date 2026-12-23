@@ -10,6 +10,10 @@ self.addEventListener('push',event=>{
   event.waitUntil((async()=>{
     if(Array.isArray(payload?.targets)&&payload.targets.length){
       const tag='revaro-'+crypto.randomUUID();
+      const destination=new URL(self.registration.scope);
+      destination.searchParams.set('notice',tag);
+      destination.hash='push='+encodeURIComponent(JSON.stringify(payload.targets));
+      basic.navigate=destination.href;
       const route={targets:payload.targets,time:Date.now(),tag};
       const saved=pushRecord('latest',route).catch(()=>{});
       if(payload.targets.some(t=>t?.kind==='rise'))await pushRecord('rise',route).catch(()=>{});
@@ -38,6 +42,7 @@ self.addEventListener('notificationclick',event=>{
     if(!Array.isArray(targets)||!targets.length)targets=[{kind:'settings'}];
     await pushRecord('clicked',{targets,time:Date.now()}).catch(()=>{});
     const url=new URL(self.registration.scope);
+    if(tag)url.searchParams.set('notice',tag);
     url.hash='push='+encodeURIComponent(JSON.stringify(targets));
     const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
     const tab=tabs.find(t=>t.url.startsWith(self.registration.scope));
@@ -52,6 +57,7 @@ self.addEventListener('notificationclick',event=>{
         tab.postMessage({type:'open-push',targets},[channel.port2]);
         if(!await received){
           const destination=new URL(tab.url);
+          destination.search=url.search;
           destination.hash=url.hash;
           if(!await tab.navigate(destination.href))throw Error('Missing client');
         }

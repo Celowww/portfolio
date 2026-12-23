@@ -24,7 +24,7 @@ async function pushSettings(){
     action.disabled=!enabled&&Notification.permission==='denied';
   }
   try{
-    await navigator.serviceWorker.register('./push-worker.js',{scope:'./'});
+    await navigator.serviceWorker.register('./push-worker.js',{scope:'./',updateViaCache:'none'});
     manager=(await navigator.serviceWorker.ready).pushManager;
     sub=await manager.getSubscription();show();
   }catch{info.textContent='Не удалось проверить подписку. Открой раздел заново.';action.hidden=true}
@@ -65,16 +65,32 @@ function receivePush(targets){
 function pushHash(){
   if(!location.hash.startsWith('#push='))return;
   const raw=location.hash.slice(6);
-  history.replaceState(null,'',location.pathname+location.search);
+  const clean=new URL(location.href);
+  clean.searchParams.delete('notice');
+  history.replaceState(null,'',clean.pathname+clean.search);
   try{receivePush(JSON.parse(decodeURIComponent(raw)))}catch{}
 }
 window.addEventListener('hashchange',pushHash);
+let checkingNotice=false;
 async function pendingClick(){
-  if(document.hidden||window.top!==window.self)return;
-  const click=await pushRecord('clicked').catch(()=>null);
-  if(click&&Date.now()-click.time<300000&&!pushQueue.length&&
-     JSON.stringify(pushView?.batch)!==JSON.stringify(click.targets))receivePush(click.targets);
-  if(token&&data&&!pushView)lastGraph();
+  if(document.hidden||window.top!==window.self||checkingNotice)return;
+  checkingNotice=true;
+  try{
+    const url=new URL(location.href),tag=url.searchParams.get('notice');
+    const [click,last,seen]=await Promise.all(['clicked','latest','seen'].map(key=>pushRecord(key).catch(()=>null)));
+    if(tag){
+      url.searchParams.delete('notice');
+      history.replaceState(null,'',url.pathname+url.search+url.hash);
+    }
+    const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    const fresh=last&&Date.now()-last.time<180000&&last.tag!==seen?.tag;
+    // Some Home Screen launches deliver neither the URL nor notificationclick.
+    const route=tag&&last?.tag===tag?last:click&&Date.now()-click.time<300000?click:
+      installed&&fresh&&last.targets.some(t=>t.kind==='rise')?last:null;
+    if(route&&!document.hidden&&!pushQueue.length&&JSON.stringify(pushView?.batch)!==JSON.stringify(route.targets))
+      receivePush(route.targets);
+    if(token&&data&&!pushView)lastGraph();
+  }finally{checkingNotice=false}
 }
 async function lastGraph(){
   const route=await pushRecord('rise').catch(()=>null);
@@ -98,7 +114,7 @@ if('serviceWorker' in navigator){
       pendingClick();
     }
   });
-  navigator.serviceWorker.getRegistration('./').then(r=>r?.update()).catch(()=>{});
+  navigator.serviceWorker.getRegistration('./').then(r=>r&&navigator.serviceWorker.register('./push-worker.js',{scope:'./',updateViaCache:'none'})).catch(()=>{});
 }
 async function openPush(index=0){
   if(!token||!data||!pushQueue.length)return;
@@ -131,6 +147,10 @@ async function openPush(index=0){
   render();
   if(!problem&&content.querySelector(entry.kind==='rise'?'.push-chart':'.push-detail')){
     pushRecord('clicked',null,batch).catch(()=>{});
+    pushRecord('latest').then(last=>{
+      if(last&&JSON.stringify(last.targets)===JSON.stringify(batch))
+        return pushRecord('seen',{tag:last.tag,time:Date.now()});
+    }).catch(()=>{});
   }
   window.scrollTo(0,0);
 }
