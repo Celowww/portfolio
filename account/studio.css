@@ -141,3 +141,9 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
   .cycle-name{font-size:13px;gap:4px}.cycle-cell strong{font-size:14px}
   .cycle-bottom button{width:100%}
 }
+
+.cycle-cell .outside-list{order:6;color:#f4c278}
+@media(max-width:1120px){
+  .cycle-cell .outside-list{grid-area:3/1/4/-1}
+  .cycle-cell .cycle-state{grid-area:1/3/2/4}
+}

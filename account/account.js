@@ -155,6 +155,13 @@ function platforms(source,cycles){
     own[key]={...row,timeline:rows(row.timeline),items:rows(row.items).map(p=>({
       ...p,url:publicationLink(p.url),hist:rows(p.hist)
     }))};
+    if(key==='youtube' && row.ok!==false && Number.isInteger(row.posts) && row.posts>0){
+      const latest=Date.parse(row.at);
+      const current=own[key].items.filter(p=>Date.parse(p.at)===latest && Number.isFinite(p.views));
+      if(current.length===row.posts){
+        for(const post of own[key].items)post.outsidePublicList=Date.parse(post.at)<latest;
+      }
+    }
   }
   return own;
 }

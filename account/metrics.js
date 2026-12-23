@@ -20,6 +20,7 @@ function sharedTimes(posts,metric){
   return [...(common||[])].sort((a,b)=>b-a);
 }
 function freshnessState(key,post){
+  if(post.outsidePublicList)return 'Вне публичного списка';
   if(!Number.isFinite(post.views)||!Number.isFinite(Date.parse(post.at)))return 'Нет замера';
   const elapsed=Date.now()-Date.parse(post.at);
   if(elapsed>(cadence[key]+8)*60000)return 'Устарело';
@@ -35,7 +36,8 @@ function drawCycles(){
   const all=[];
   let complete=true;
   for(const [key,minutes] of Object.entries(cadence)){
-    const platform=data.own[key],posts=platform?.items||[],result=data.cycles?.[key];
+    const platform=data.own[key],items=platform?.items||[],result=data.cycles?.[key];
+    const posts=items.filter(post=>!post.outsidePublicList);
     const at=Date.parse(platform?.at);
     const count=posts.filter(p=>Date.parse(p.at)===at&&Number.isFinite(p.views)).length;
     const fault=result && !(result.at*1000<at) && ({error:'Ошибка',paused:'Пауза',partial:'Частично',empty:'Нет публикаций'})[result.state];
@@ -49,6 +51,7 @@ function drawCycles(){
     icon.src=key+'.svg';icon.alt='';
     el(label,'b',labels[key]);
     el(tile,'strong',posts.length?count+' из '+posts.length:result?.state==='empty'?'0':'—');
+    if(items.length>posts.length)el(tile,'span','Вне списка · '+(items.length-posts.length),'outside-list');
     el(tile,'span',status,'cycle-state '+(status==='Обновлено'?'good':status==='Ошибка'?'bad':'late'));
     el(tile,'span',Number.isFinite(at)?sampleTime(at):result?.at?'Проверка '+sampleTime(result.at*1000):'Нет замера');
     el(tile,'span',minutes===120?'Раз в 2 часа':'Каждые '+minutes+' мин');
@@ -56,7 +59,7 @@ function drawCycles(){
   const last=complete?sharedTimes(all,'views')[0]:null;
   const bottom=el(panel,'div',null,'cycle-bottom');
   const copy=el(bottom,'div');
-  el(copy,'b',last?'Общий срез · '+sampleTime(last)+' МСК':'Полного среза пока нет');
+  el(copy,'b',last?'Срез доступных публикаций · '+sampleTime(last)+' МСК':'Полного среза пока нет');
   const message=el(copy,'span',null,'cycle-message');
   message.role='status';
   const requestButton=button(bottom,'Собрать сейчас',async()=>{
