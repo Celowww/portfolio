@@ -436,3 +436,5 @@ form,article,details,.stat,.activity details,.figure.blue,.figure.purple{backgro
   .profile-banner::before{background-size:74% auto;background-position:136% 53%}
   .profile-banner::after{background:linear-gradient(90deg,#101117 14%,#101117ed 46%,#10111730 86%)}
 }
+#login .remember{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#remember{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}

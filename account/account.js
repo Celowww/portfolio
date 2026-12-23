@@ -54,7 +54,7 @@ let generation=0, expiresAt=0;
 const standalone=window.top===window.self;
 login.hidden=$('entry').hidden=!standalone;
 document.addEventListener('visibilitychange',()=>{
-  if(token && Date.now()>=expiresAt)closeSession();
+  if(!document.hidden&&token&&Date.now()>=expiresAt-60000)renewSession();
 });
 
 function el(parent, tag, text, cls) {
@@ -100,7 +100,7 @@ async function request(path, method='GET', body) {
   });
   if (!response.ok) {
     if ([401,403].includes(response.status) && token && epoch===generation){
-      closeSession();
+      forgetDevice();closeSession();
       $('error').textContent='Доступ закрыт. Войди снова.';
     }
     throw Error(response.status===429 ? 'Слишком много попыток. Попробуй позже.' : 'Проверь данные для входа и подключение.');
@@ -131,12 +131,76 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   tabTitle('Вход');
 }
 $('exit').onclick = () => {
-  pushQueue=[];
+  pushQueue=[];forgetDevice();
   clearScripts();
   request('auth/v1/logout?scope=local','POST').catch(()=>{});
   closeSession();
 };
-window.addEventListener('pagehide', closeSession);
+const deviceKey='revaro.owner.refresh.v1';
+function savedRefresh(){try{return localStorage.getItem(deviceKey)}catch{return null}}
+function forgetDevice(){try{localStorage.removeItem(deviceKey)}catch{}}
+function rememberDevice(value){
+  if(!value)throw Error('Не удалось запомнить вход.');
+  localStorage.setItem(deviceKey,value);
+}
+function applySession(session){
+  if(!session?.access_token||!(session.expires_in>0))throw Error('Войди снова.');
+  token=session.access_token;
+  const duration=Math.min(3600,session.expires_in)*1000;
+  expiresAt=Date.now()+duration;
+  clearTimeout(expiry);
+  expiry=setTimeout(renewSession,Math.max(duration/2,duration-60000));
+}
+async function rotate(epoch){
+  const run=async()=>{
+    if(epoch!==generation)return;
+    const previous=savedRefresh();
+    if(!previous)throw Error('Войди снова.');
+    const result=await fetch(base+'auth/v1/token?grant_type=refresh_token',{
+      method:'POST',headers:{apikey,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:previous}),cache:'no-store',credentials:'omit',
+      redirect:'error',signal:AbortSignal.timeout(20000)
+    });
+    if(savedRefresh()!==previous)return;
+    if(!result.ok){
+      if([400,401,403].includes(result.status))forgetDevice();
+      throw Error('Не удалось восстановить вход. Проверь подключение или войди снова.');
+    }
+    const session=await result.json();
+    if(savedRefresh()!==previous)return;
+    rememberDevice(session.refresh_token);
+    return session;
+  };
+  return navigator.locks? navigator.locks.request(deviceKey,run):run();
+}
+let renewing=false;
+async function renewSession(){
+  if(!token||renewing)return;
+  if(!savedRefresh()){
+    if(Date.now()>=expiresAt)closeSession();
+    else expiry=setTimeout(renewSession,expiresAt-Date.now());
+    return;
+  }
+  renewing=true;
+  const epoch=generation;
+  try{
+    const session=await rotate(epoch);
+    if(epoch!==generation)return;
+    applySession(session);
+    if(pushQueue.length)openPush();
+  }catch{
+    if(epoch===generation){
+      if(savedRefresh()&&Date.now()<expiresAt)expiry=setTimeout(renewSession,Math.min(15000,expiresAt-Date.now()));
+      else {closeSession();$('error').textContent='Не удалось продлить вход. Проверь подключение.'}
+    }
+  }finally{renewing=false}
+}
+window.addEventListener('storage',e=>{
+  if(e.key===deviceKey&&!e.newValue){pushQueue=[];closeSession()}
+});
+window.addEventListener('pagehide',closeSession);
+window.addEventListener('pageshow',()=>{if(standalone&&savedRefresh()&&!token)enter(true)});
+$('remember').defaultChecked=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 
 function rows(list){
   return Array.isArray(list)?list.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
@@ -194,26 +258,27 @@ async function refresh(background=false) {
   for (const row of feedback) notes.set(row.item,row.note);
   render();
 }
-login.onsubmit = async event => {
-  event.preventDefault();
+login.onsubmit=event=>{event.preventDefault();enter(false)};
+async function enter(restoring){
   const submit = login.querySelector('button');
   if(!standalone||token||submit.disabled)return;
   const epoch=++generation;
   submit.disabled = true;
   $('error').textContent = 'Проверяем доступ…';
   try {
-    const session = await request('auth/v1/token?grant_type=password','POST',{
+    const session = restoring?await rotate(epoch):await request('auth/v1/token?grant_type=password','POST',{
       email:$('email').value.trim(), password:$('password').value
     });
     if(epoch!==generation)return;
-    if(!session?.access_token||!(session.expires_in>0))throw Error('Войди снова.');
+    applySession(session);
     $('password').value='';
-    expiresAt=Date.now()+Math.min(3600,session.expires_in)*1000;
-    token = session.access_token;
-    expiry = setTimeout(closeSession, Math.min(3600,session.expires_in)*1000);
     $('error').textContent='Загружаем кабинет…';
     await refresh();
     if (!data||epoch!==generation) return;
+    if(!restoring){
+      if($('remember').checked)rememberDevice(session.refresh_token);
+      else forgetDevice();
+    }
     login.hidden = $('entry').hidden = true;
     $('workspace').hidden = $('exit').hidden = false;
     animateAI();

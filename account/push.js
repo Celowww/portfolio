@@ -55,6 +55,7 @@ async function pushSettings(){
 let pushQueue=[],pushView=null,pushSerial=0;
 function receivePush(targets){
   if(!Array.isArray(targets))return;
+  if(JSON.stringify(pushQueue)===JSON.stringify(targets)&&pushQueue.length)return;
   pushQueue=targets.slice(0,4).filter(t=>t&&(
     t.kind==='settings'||(t.kind==='job'&&typeof t.item==='string'&&t.item.startsWith('job:'))||
     (['rise','error'].includes(t.kind)&&['cars','ai'].includes(t.channel)&&
@@ -68,16 +69,34 @@ function pushHash(){
   try{receivePush(JSON.parse(decodeURIComponent(raw)))}catch{}
 }
 window.addEventListener('hashchange',pushHash);
-window.addEventListener('DOMContentLoaded',pushHash);
+async function pendingClick(){
+  if(document.hidden||window.top!==window.self)return;
+  try{
+    const cache=await caches.open('revaro-click-v1');
+    const key=new URL('./pending-click',location.href).href;
+    const saved=await cache.match(key);
+    if(!saved)return;
+    const click=await saved.json();
+    if(Date.now()-click.time<300000)receivePush(click.targets);
+    await cache.delete(key);
+  }catch{}
+}
+window.addEventListener('DOMContentLoaded',()=>{pushHash();pendingClick()});
+window.addEventListener('pageshow',pendingClick);
+document.addEventListener('visibilitychange',pendingClick);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{
-    if(e.data?.type==='open-push')receivePush(e.data.targets);
+    if(e.data?.type==='open-push'){
+      receivePush(e.data.targets);
+      e.ports?.[0]?.postMessage('received');
+      pendingClick();
+    }
   });
   navigator.serviceWorker.getRegistration('./').then(r=>r?.update()).catch(()=>{});
 }
 async function openPush(index=0){
   if(!token||!data||!pushQueue.length)return;
-  if(Date.now()>=expiresAt){closeSession();return}
+  if(Date.now()>=expiresAt){renewSession();return}
   const batch=pushQueue,entry=batch[index],serial=++pushSerial,epoch=generation;
   const valid=()=>serial===pushSerial&&epoch===generation&&token;
   let project=entry.channel||channel,section='Аналитика',pane='Уведомления',problem='';
