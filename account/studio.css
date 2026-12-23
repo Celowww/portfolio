@@ -86,7 +86,7 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
   html{scroll-padding-bottom:100px}
   #workspace{display:block}
   main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
-  #tabs{display:grid;position:fixed;inset:auto 0 0;grid-template-columns:.94fr 1fr .95fr 1.24fr 1fr;z-index:10;background:#101115f7;border-top:1px solid #ffffff24;padding:6px 3px calc(5px + env(safe-area-inset-bottom));mask-image:none;gap:0;margin:0;overflow:visible}
+  #tabs{display:grid;position:fixed;inset:auto 0 0;grid-template-columns:1fr 1fr 1fr 1.25fr .88fr 1fr;z-index:10;background:#101115f7;border-top:1px solid #ffffff24;padding:6px 3px calc(5px + env(safe-area-inset-bottom));mask-image:none;gap:0;margin:0;overflow:visible}
   #tabs button,#tabs button:last-child{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:5px;margin:0;min-height:68px;padding:7px 0 3px;white-space:normal;font-size:clamp(10px,2.65vw,13px);line-height:1.15;letter-spacing:-.025em}
   #tabs button span{overflow-wrap:anywhere;max-width:100%}
   #tabs button .icon{width:21px;height:21px}
@@ -97,4 +97,17 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
   .subnav .unread{font-size:10px;padding-inline:3px}
   #content h1{font-size:30px;margin-bottom:12px}
   .pitches article{padding:18px}
+}
+
+.health-intro,.health-info,.health-time{color:var(--muted);font-size:14px;line-height:1.5}
+.health-list{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:#ffffff03}
+.health-row{display:grid;grid-template-columns:112px 112px minmax(0,1fr) 156px;align-items:center;gap:14px;padding:22px}
+.health-row+.health-row{border-top:1px solid var(--line)}
+.health-state{font-size:13px;font-weight:600;color:var(--muted)}
+.health-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px}
+.health-state.ok{color:#61daaa}.health-state.warning{color:#f3c066}.health-state.error{color:#ff8585}
+.health-info{margin-top:5px}.health-time{text-align:right;font-size:13px}
+@media(max-width:1050px){
+  .health-row{grid-template-columns:1fr auto;gap:9px;padding:17px}
+  .health-row>div{grid-column:1/-1;text-align:left}
 }

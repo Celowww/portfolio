@@ -20,7 +20,7 @@ function setChannel(next){
     views.set(channel,{active,panes,selected,days,postOrder,postPeriod,comparisonKey,pair:[...pair]});
     const state=views.get(next);
     panes=state?.panes||{};
-    active=state?.active||'Главная';
+    active=active==='API и токены'?active:state?.active||'Главная';
     selected=state?.selected||'youtube';
     days=state?.days??'today';
     postOrder=state?.postOrder||'views';
@@ -165,11 +165,11 @@ async function refresh() {
   if (!current || token!==current||revision!==generation) return;
   if(Date.now()>=expiresAt)return closeSession();
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
-  const {aiOwn,cloudStudio,battle, ...cars}=snapshot;
+  const {aiOwn,cloudStudio,battle,tokenHealth, ...cars}=snapshot;
   const ai=platforms(aiOwn);
   channels={
-    cars:{...cars,own:platforms(cars.own)},
-    ai:{own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    cars:{...cars,health:tokenHealth?.revaro,own:platforms(cars.own)},
+    ai:{health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   notes.clear();
@@ -402,6 +402,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
     'Производство':()=>subnav(channel==='cars'?
       {'Сценарий':scriptEditor,'Монтаж':()=>jobs(true),'Режиссёр':director}:
       {'Сценарий':scriptEditor,'Раскадровка':()=>jobs(true)}),
+    'API и токены':showHealth,
     'AI-агенты':()=>subnav({'Чаты и задания':()=>jobs(false),'Лимиты':usage})
   };
   $('tabs').replaceChildren();
@@ -431,4 +432,45 @@ function animateAI(){
   });
   scene=createSwarm(parts);
   scene.start();
+}
+
+function showHealth(){
+  const hints={
+    Sandbox:'Sandbox', Testing:'Testing · доступ может истечь через 7 дней. Проверь Audience в Google Cloud.',
+    unknown_mode:'Проверь Audience в Google Cloud. В режиме Testing доступ может истечь через 7 дней.',
+    manual:'Проверь срок в Meta и при необходимости перевыпусти вручную.',
+    estimated:'Расчёт по дате выдачи', renew:'Требуется обновление на Mac.',
+    expired:'Срок истёк. Подключи аккаунт заново.', identity:'Проверь привязку профиля на Mac.',
+    network:'Проверь сеть на Mac и повтори проверку.', auth:'Повтори авторизацию.',
+    api:'Повтори проверку API на Mac.', config:'Проверь настройки бота на Mac.',
+    changed:'Файл изменился. Повтори проверку на Mac.'
+  };
+  const names={ok:'В норме',warning:'Внимание',error:'Ошибка',empty:'Нет данных'};
+  const now=Date.now()/1000;
+  el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
+  const list=el(content,'div',null,'health-list');
+  for(const [key,label] of Object.entries(labels)){
+    const row=data.health?.[key];
+    const valid=row?.last_checked_at>0 && ['ok','warning','error'].includes(row.status);
+    const stale=valid && now-row.last_checked_at>3*86400;
+    const left=valid && row.expires_at ? (row.expires_at-now)/86400 : null;
+    let state=valid?row.status:'empty';
+    if(left!==null && left<=0)state='error';
+    else if(state==='ok' && (stale || (left!==null && left<14)))state='warning';
+    const line=el(list,'div',null,'health-row');
+    el(line,'strong',label);
+    el(line,'span',names[state],'health-state '+state);
+    const details=el(line,'div');
+    let term=key==='telegram'?'Бессрочный':row?.auto_refresh?'Автообновление':'Срок неизвестен';
+    if(left!==null)term=left<=0?'Срок истёк':(left<1?'Меньше суток':Math.floor(left)+' дн.')+(key==='tiktok'?' до повторного входа':'');
+    el(details,'span',valid?term:'Ждём проверку на Mac');
+    if(valid){
+      const hint=row.note==='code 190'?
+        (key==='threads'?'Код 190 · перевыпусти в инкогнито, не выходя из второго аккаунта.':'Код 190 · перевыпусти в Meta.'):hints[row.note];
+      const info=[left!==null && row.auto_refresh && left>0?'Автообновление':'',hint,stale?'Данные устарели':'',
+        left!==null && left<14 && key==='tiktok'?'Повтори авторизацию TikTok.':''].filter(Boolean);
+      if(info.length)el(details,'div',info.join(' · '),'health-info');
+    }
+    el(line,'div',valid?'Проверено '+date(row.last_checked_at*1000):'—','health-time');
+  }
 }

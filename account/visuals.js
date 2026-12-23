@@ -1,6 +1,7 @@
 'use strict';
 function glyph(name){
   const paths={
+    'API и токены':'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3',
     'AI-агенты':'M3 17a10 10 0 0 1 18 0H3z M12 14l4-5 M6 13h1 M17 13h1',
     'Главная':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     'Задания':'M9 5H4v16h16V5h-5 M9 3h6v4H9z M8 14l3 3 5-6',
