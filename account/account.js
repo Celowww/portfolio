@@ -175,14 +175,14 @@ async function refresh(background=false) {
   if(Date.now()>=expiresAt)return closeSession();
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
   if(background&&!canPollMetrics())return;
-  const {aiOwn,cloudStudio,battle,tokenHealth,cycles,lastManual,...cars}=snapshot;
+  const {aiOwn,cloudStudio,battle,tokenHealth,cycles,lastManual,metricLimits,macLedger,aiHourly,telegramOfficial,...cars}=snapshot;
   if(background && !metricsAged() && data.updated===(channel==='cars'?cars.updated:Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1))
       && JSON.stringify(data.cycles)===JSON.stringify(cycles?.[channel]) && data.lastManual===lastManual
       && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
   const ai=platforms(aiOwn,cycles?.ai);
   channels={
-    cars:{...cars,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
-    ai:{cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    cars:{...cars,limits:metricLimits?.cars,telegramOfficial,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
+    ai:{limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   notes.clear();
@@ -303,7 +303,8 @@ function overview() {
     return;
   }
   if(channel==='ai'&&selected==='youtube')el(content,'p','Счётчик YouTube включает историю канала до запуска REVARO AI. В списке только публичные видео.','caption');
-  if(platform.feedOk===false)el(content,'p','Telegram не вернул свежие публикации.','down');
+  if(selected==='telegram'&&subscriberOnly())el(content,'p','Обновляются только подписчики. У публикаций сохранены предыдущие просмотры.','caption');
+  else if(platform.feedOk===false)el(content,'p','Telegram не вернул свежие публикации.','down');
   const compact=el(content,'div',null,'compact-period');
   const network=optionsFor(compact,'Площадка',Object.entries(labels).filter(([k])=>data.own[k]));
   network.value=selected;
@@ -468,6 +469,8 @@ function showHealth(){
   const names={ok:'В норме',warning:'Внимание',error:'Ошибка',empty:'Нет данных'};
   const now=Date.now()/1000;
   el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
+  drawLimits();
+  el(content,'h2','Доступ и продление');
   const list=el(content,'div',null,'health-list');
   for(const [key,label] of Object.entries(labels)){
     const row=data.health?.[key];
