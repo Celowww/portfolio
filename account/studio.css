@@ -111,3 +111,33 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
   .health-row{grid-template-columns:1fr auto;gap:9px;padding:17px}
   .health-row>div{grid-column:1/-1;text-align:left}
 }
+
+.cycles{margin:0 0 24px;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(112deg,color-mix(in srgb,var(--halo) 6%,#15161b),#121318)}
+.cycle-top,.cycle-bottom,.cycle-name{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.cycles h2{margin:0;font:650 18px/1.3 system-ui;letter-spacing:-.03em}
+.cycle-clock,.cycle-message,.cycle-cell,.sample-label{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.cycle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:18px 0;border-block:1px solid var(--line);padding-block:16px}
+.cycle-cell{display:grid;gap:5px;padding-inline:12px}
+.cycle-cell:first-child{padding-left:0}
+.cycle-cell+.cycle-cell{border-left:1px solid var(--line)}
+.cycle-name{justify-content:start;gap:6px;color:#f1f1f4;font-size:14px}
+.cycle-name img{width:17px;height:17px}
+.cycle-cell strong{color:#fafafa;font-size:20px;letter-spacing:-.04em;margin-top:5px}
+.cycle-state.good{color:#75dbad}.cycle-state.bad{color:#ff8585}.cycles .late,.post-copy .sample-label.late{color:#f4c278}
+.cycle-bottom b{font-size:14px}.cycle-message{display:block;margin-top:4px}
+.cycle-bottom button{color:var(--accent);font-weight:600}
+.post-copy .sample-label{display:block;margin-top:4px;font-size:12px}
+@media(max-width:1120px){
+  .cycle-grid{display:block;padding:0;margin:13px 0}
+  .cycle-cell,.cycle-cell+.cycle-cell{padding:10px 0;border-left:none;grid-template-columns:1.2fr 1fr 1fr;align-items:center}
+  .cycle-cell+.cycle-cell{border-top:1px solid var(--line)}
+  .cycle-cell strong{font-size:16px;margin:0;text-align:center}
+  .cycle-state{text-align:right}
+  .cycle-cell span:nth-last-child(2){grid-column:2/4;grid-row:2;text-align:right}
+  .cycle-cell span:last-child{grid-column:1;grid-row:2;white-space:nowrap}
+}
+@media(max-width:540px){
+  .cycles{padding:14px}.cycle-cell,.cycle-message,.cycle-clock{font-size:12px}
+  .cycle-name{font-size:13px;gap:4px}.cycle-cell strong{font-size:14px}
+  .cycle-bottom button{width:100%}
+}

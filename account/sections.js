@@ -174,21 +174,24 @@ const measures={
 };
 let comparisonKey='views';
 function compare(){
-  const posts=data.own?.youtube?.items||[];
-  if(posts.length<2)return el(content,'p','Для сравнения нужны два ролика YouTube.');
+  const network=optionsFor(content,'Площадка',Object.entries(labels).filter(([k])=>data.own[k]));
+  network.value=selected;
+  network.onchange=()=>{selected=network.value;pair.fill(null);comparisonKey='views';render()};
+  const posts=data.own[selected]?.items||[];
+  if(posts.length<2)return el(content,'p','Для сравнения нужны две публикации на одной площадке.');
   const chosen=pair.map(id=>posts.find(p=>p.id===id));
   for(const i of [0,1]){
     if(!chosen[i]||chosen[i]===chosen[1-i])chosen[i]=posts.find(p=>p!==chosen[1-i]);
     pair[i]=chosen[i].id;
   }
-  el(content,'p','Сравниваются последние доступные значения. У роликов могут отличаться даты публикации и замеров.');
+  el(content,'p','Для сравнения выбери замер, в котором есть данные обоих роликов. Время московское.');
   const cards=el(content,'div',null,'video-pair');
   chosen.forEach((post,i)=>{
     const card=el(cards,'article');
-    cover(card,post);el(card,'small','Ролик '+(i+1));
+    cover(card,post,selected);el(card,'small','Ролик '+(i+1));
     el(card,'h3',readable(post.title));
     el(card,'p','Вышел · '+when(post.published_at),'caption');
-    el(card,'p','Замер · '+when(post.at),'caption');
+    el(card,'p','Последние данные · '+when(post.at),'caption');
     const picker=details('Заменить ролик '+(i+1),card);
     const query=searchField(picker,'Поиск по названию');
     const results=el(picker,'div');
@@ -198,7 +201,7 @@ function compare(){
       el(results,'p','Доступно для замены · '+matches.length);
       moreList(results,matches,4,(root,p)=>{
         const pick=button(root,'',()=>{pair[i]=p.id;render()});
-        cover(pick,p);el(pick,'span',readable(p.title));
+        cover(pick,p,selected);el(pick,'span',readable(p.title));
         pick.className='video-choice';
         el(pick,'span',when(p.published_at)+' · Просмотры '+numberText(p.views),'caption');
       });
@@ -214,17 +217,25 @@ function compare(){
     const [name,unit,help]=measures[comparisonKey];
     panel.replaceChildren();
     el(panel,'p',help);
-    const figures=el(panel,'div',null,'figures');
-    const values=chosen.map(p=>p[comparisonKey]);
-    values.forEach((v,i)=>{
-      const card=el(figures,'div',null,'figure '+(i?'purple':'blue'));
-      el(card,'span','Ролик '+(i+1)+' · '+name);
-      el(card,'strong',numberText(v,unit));
-    });
-    if(values.every(Number.isFinite)){
-      const gap=values[0]-values[1];
-      el(panel,'p',gap?'У ролика '+(gap>0?1:2)+' больше на '+format(Math.abs(gap))+(unit==='%'?' п. п.':unit):'Значения одинаковые.','note');
-    }else el(panel,'p','Для расчёта разницы не хватает данных.');
+    const times=sharedTimes(chosen,comparisonKey);
+    const picker=times.length?optionsFor(panel,'Общий замер · МСК',times.map(t=>[String(t),sampleTime(t)])):null;
+    if(!picker)el(panel,'p','Нет общего замера по этому показателю. Разницу посчитаем, когда появятся оба значения.','caption');
+    const comparison=el(panel,'div');
+    function showPair(){
+      comparison.replaceChildren();
+      const figures=el(comparison,'div',null,'figures');
+      const values=chosen.map(p=>p.hist.find(h=>Date.parse(h.t)===Number(picker.value))?.[comparisonKey]);
+      values.forEach((v,i)=>{
+        const card=el(figures,'div',null,'figure '+(i?'purple':'blue'));
+        el(card,'span','Ролик '+(i+1)+' · '+name);
+        el(card,'strong',numberText(v,unit));
+      });
+      if(values.every(Number.isFinite)){
+        const gap=values[0]-values[1];
+        el(comparison,'p',gap?'У ролика '+(gap>0?1:2)+' больше на '+format(Math.abs(gap))+(unit==='%'?' п. п.':unit):'Значения одинаковые.','note');
+      }
+    }
+    if(picker){picker.onchange=showPair;showPair()}
     const records=new Map();
     chosen.forEach((p,i)=>{
       for(const h of p.hist||[]){

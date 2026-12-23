@@ -50,7 +50,7 @@ function growth(platform){
   const list=el(panel,'article',null,'leaders');
   el(list,'h3','Лидеры по приросту просмотров');
   for(const item of top)growthRow(list,item,selected);
-  el(list,'p','У канала и роликов разные часы замеров. Прирост роликов может отличаться от общего.','caption');
+  el(list,'p','Прирост рассчитан по доступным замерам каждого ролика.','caption');
 }
 function growthRow(list,item,platform){
   const row=el(list,'div',null,'ranked');

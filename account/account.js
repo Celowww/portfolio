@@ -145,10 +145,12 @@ function publicationLink(raw){
   }catch{}
   return '';
 }
-function platforms(source){
+function platforms(source,cycles){
   const own={};
   for(const key of Object.keys(labels)){
-    const row=source?.[key];
+    const check=cycles?.[key];
+    const row=source?.[key]||(check?.state==='empty'&&Number.isFinite(check.at)?
+      {ok:true,at:new Date(check.at*1000).toISOString(),items:[],timeline:[]}:null);
     if(!row||typeof row!=='object'||Array.isArray(row))continue;
     own[key]={...row,timeline:rows(row.timeline),items:rows(row.items).map(p=>({
       ...p,url:publicationLink(p.url),hist:rows(p.hist)
@@ -156,7 +158,7 @@ function platforms(source){
   }
   return own;
 }
-async function refresh() {
+async function refresh(background=false) {
   const current = token,revision=generation;
   const [snapshot, feedback] = await Promise.all([
     request('storage/v1/object/authenticated/revaro-owner/dashboard.json'),
@@ -165,11 +167,15 @@ async function refresh() {
   if (!current || token!==current||revision!==generation) return;
   if(Date.now()>=expiresAt)return closeSession();
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
-  const {aiOwn,cloudStudio,battle,tokenHealth, ...cars}=snapshot;
-  const ai=platforms(aiOwn);
+  if(background&&!canPollMetrics())return;
+  const {aiOwn,cloudStudio,battle,tokenHealth,cycles,lastManual,...cars}=snapshot;
+  if(background && !metricsAged() && data.updated===(channel==='cars'?cars.updated:Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1))
+      && JSON.stringify(data.cycles)===JSON.stringify(cycles?.[channel]) && data.lastManual===lastManual
+      && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
+  const ai=platforms(aiOwn,cycles?.ai);
   channels={
-    cars:{...cars,health:tokenHealth?.revaro,own:platforms(cars.own)},
-    ai:{health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    cars:{...cars,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
+    ai:{cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   notes.clear();
@@ -276,6 +282,7 @@ function profileBanner(){
 
 }
 function overview() {
+  drawCycles();
   const bar = el(content,'div',null,'tools platforms');
   for (const [id,label] of Object.entries(labels)) {
     if (data.own[id]) button(bar,label,()=>{selected=id;render()},selected===id);
@@ -284,6 +291,10 @@ function overview() {
   const platform = data.own[selected];
   if(!platform)return el(content,'p','Публикаций пока нет. Они появятся после первого сбора.');
   profileBanner();
+  if(!platform.items.length && data.cycles?.[selected]?.state==='empty'){
+    el(content,'p','Проверено '+sampleTime(Date.parse(platform.at))+' МСК. Площадка не вернула доступных публикаций.','caption');
+    return;
+  }
   if(channel==='ai'&&selected==='youtube')el(content,'p','Счётчик YouTube включает историю канала до запуска REVARO AI. В списке только публичные видео.','caption');
   if(platform.feedOk===false)el(content,'p','Telegram не вернул свежие публикации.','down');
   const compact=el(content,'div',null,'compact-period');
@@ -336,6 +347,8 @@ function overview() {
       const change=changeOf(seriesOf(post.hist||[],'views'));
       if(change)el(body,'span',change.diff?signed(change.diff)+' за период':'Без изменений',direction(change.diff));
       else el(body,'span','Мало замеров за период','flat');
+      const fresh=freshnessState(selected,post);
+      el(body,'span',fresh+' · '+sampleTime(Date.parse(post.at))+' МСК','sample-label'+(fresh==='Обновлено'?'':' late'));
       el(head,'span','⌄','chevron');
       el(box,'p','Дата выхода · '+when(post.published_at),'caption');
       el(box,'p','Замер · '+when(post.at),'caption');
@@ -388,7 +401,7 @@ function director() {
 }
 function render() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
-  $('sync').textContent=data.updated?'Обновлено '+when(data.updated):'Ждём первый замер';
+  $('sync').textContent=data.updated?'Последние данные · '+when(data.updated):'Ждём первый замер';
   $('sync').title=data.hourly?.at?'Последний сбор в облаке '+when(data.hourly.at):'';
   scene?.stop();scene=null;
   tabTitle(active);
