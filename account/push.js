@@ -71,19 +71,25 @@ function pushHash(){
 window.addEventListener('hashchange',pushHash);
 async function pendingClick(){
   if(document.hidden||window.top!==window.self)return;
-  try{
-    const cache=await caches.open('revaro-click-v1');
-    const key=new URL('./pending-click',location.href).href;
-    const saved=await cache.match(key);
-    if(!saved)return;
-    const click=await saved.json();
-    if(Date.now()-click.time<300000)receivePush(click.targets);
-    await cache.delete(key);
-  }catch{}
+  const click=await pushRecord('clicked').catch(()=>null);
+  if(click&&Date.now()-click.time<300000&&!pushQueue.length&&
+     JSON.stringify(pushView?.batch)!==JSON.stringify(click.targets))receivePush(click.targets);
+  if(token&&data&&!pushView)lastGraph();
+}
+async function lastGraph(){
+  const route=await pushRecord('rise').catch(()=>null);
+  if(!route||!token||!data||pushView||active!=='Главная')return;
+  $('lastGraph')?.remove();
+  const item=route.targets.find(t=>t.kind==='rise');
+  if(!item)return;
+  const link=button(content,'Последний график из уведомлений · '+labels[item.network],()=>receivePush([item]));
+  link.id='lastGraph';
+  content.querySelector('h1')?.after(link);
 }
 window.addEventListener('DOMContentLoaded',()=>{pushHash();pendingClick()});
 window.addEventListener('pageshow',pendingClick);
 document.addEventListener('visibilitychange',pendingClick);
+window.addEventListener('focus',pendingClick);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{
     if(e.data?.type==='open-push'){
@@ -123,6 +129,9 @@ async function openPush(index=0){
   active=section;
   if(pane)panes[section]=pane;
   render();
+  if(!problem&&content.querySelector(entry.kind==='rise'?'.push-chart':'.push-detail')){
+    pushRecord('clicked',null,batch).catch(()=>{});
+  }
   window.scrollTo(0,0);
 }
 function pushDetail(){

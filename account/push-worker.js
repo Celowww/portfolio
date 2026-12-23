@@ -1,4 +1,5 @@
 'use strict';
+importScripts('./push-store.js?v=1');
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('push',event=>{
@@ -8,35 +9,41 @@ self.addEventListener('push',event=>{
   const basic={body,icon:'./app-192.png'};
   event.waitUntil((async()=>{
     if(Array.isArray(payload?.targets)&&payload.targets.length){
+      const tag='revaro-'+crypto.randomUUID();
+      const route={targets:payload.targets,time:Date.now(),tag};
+      const saved=pushRecord('latest',route).catch(()=>{});
+      if(payload.targets.some(t=>t?.kind==='rise'))await pushRecord('rise',route).catch(()=>{});
+      await saved;
       try{
-        await self.registration.showNotification('REVARO',{...basic,data:JSON.stringify(payload.targets)});
+        await self.registration.showNotification('REVARO',{...basic,tag,data:JSON.stringify(payload.targets)});
         return;
-      }catch{}
+      }catch{basic.tag=tag}
     }
     await self.registration.showNotification('REVARO',basic);
   })());
 });
 self.addEventListener('notificationclick',event=>{
+  const {data,tag}=event.notification;
   event.notification.close();
   event.waitUntil((async()=>{
-    let targets=event.notification.data;
+    let targets=data;
     if(typeof targets==='string'){
       try{targets=JSON.parse(targets)}catch{targets=null}
     }
+    if(!Array.isArray(targets)||!targets.length){
+      const last=await pushRecord('latest').catch(()=>null);
+      const rise=await pushRecord('rise').catch(()=>null);
+      targets=[last,rise].find(route=>route&&tag===route.tag)?.targets;
+    }
     if(!Array.isArray(targets)||!targets.length)targets=[{kind:'settings'}];
+    await pushRecord('clicked',{targets,time:Date.now()}).catch(()=>{});
     const url=new URL(self.registration.scope);
     url.hash='push='+encodeURIComponent(JSON.stringify(targets));
-    // A suspended home-screen app can miss postMessage during startup.
-    const save=caches.open('revaro-click-v1').then(cache=>cache.put(
-      new URL('pending-click',self.registration.scope).href,
-      new Response(JSON.stringify({targets,time:Date.now()}))
-    )).catch(()=>{});
     const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
     const tab=tabs.find(t=>t.url.startsWith(self.registration.scope));
     if(tab){
       try{
         await tab.focus();
-        await save;
         const channel=new MessageChannel();
         const received=new Promise(resolve=>{
           channel.port1.onmessage=()=>resolve(true);
@@ -51,6 +58,6 @@ self.addEventListener('notificationclick',event=>{
         return;
       }catch{}
     }
-    await Promise.all([save,clients.openWindow(url.href)]);
+    await clients.openWindow(url.href);
   })());
 });

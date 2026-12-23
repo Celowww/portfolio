@@ -510,6 +510,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   }
   content.replaceChildren();
   el(content,'h1',active);
+  if(active==='Главная'&&!pushView)lastGraph();
   content.dataset.section=active;
   try{pushDetail();sections[active]();animateAI()}catch(error){
     el(content,'p','Не удалось показать раздел. Обнови данные или выбери другую вкладку.','down').role='alert';
