@@ -81,6 +81,7 @@ function activity(){
 }
 const dayTitle=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'Europe/Moscow'});
 function notifications(){
+  pushSettings();
   const events=activity();
   const count=events.filter(e=>e.end.x>readAt).length;
   const bar=el(content,'div',null,'tools inbox');

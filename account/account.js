@@ -182,8 +182,8 @@ async function refresh(background=false) {
       && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
   const ai=platforms(aiOwn,cycles?.ai);
   channels={
-    cars:{...cars,limits:metricLimits?.cars,telegramOfficial,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
-    ai:{limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    cars:{...cars,cloudSamples:snapshot.cloudSamples?.cars,limits:metricLimits?.cars,telegramOfficial,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
+    ai:{cloudSamples:snapshot.cloudSamples?.ai,limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   for(const project of Object.keys(channels))restoreScript(project);
@@ -433,7 +433,10 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   for(const name of Object.keys(sections)){
     const tab=button($('tabs'),null,()=>navigate(name),active===name);
     tab.append(glyph(name));
-    el(tab,'span',name);
+    const compact={'Аналитика':'Анализ','Идеи и тренды':'Идеи','Производство':'Студия','API и токены':'API','AI-агенты':'Агенты'};
+    tab.setAttribute('aria-label',name);
+    el(tab,'span',name,'wide-label');
+    el(tab,'span',compact[name]||name,'short-label');
     if(name==='Аналитика'&&unread)el(tab,'b',unread>99?'99+':unread,'unread');
   }
   content.replaceChildren();
@@ -491,6 +494,8 @@ function showHealth(){
     let term=key==='telegram'?'Бессрочный':row?.auto_refresh?'Автообновление':'Срок неизвестен';
     if(left!==null)term=left<=0?'Срок истёк':(left<1?'Меньше суток':Math.floor(left)+' дн.')+(key==='tiktok'?' до повторного входа':'');
     el(details,'span',valid?term:'Ждём проверку на Mac');
+    const sample=Date.parse(data.cloudSamples?.[key]);
+    el(details,'div',Number.isFinite(sample)?'Последний замер в облаке · '+sampleTime(sample)+' МСК':'Облачный замер пока не подтверждён','health-info');
     if(valid){
       const hint=row.note==='code 190'?
         (key==='threads'?'Код 190 · перевыпусти в инкогнито, не выходя из второго аккаунта.':'Код 190 · перевыпусти в Meta.'):hints[row.note];
