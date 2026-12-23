@@ -32,6 +32,7 @@ function chatAnswer(parent,text){
   }
 }
 function jobs(production=false){
+  let target=pushView?.entry.kind==='job'?pushView.entry.item:null;
   const project=channel,ai=project==='ai';
   const seed=taskSeed;
   taskSeed=null;
@@ -360,12 +361,18 @@ function jobs(production=false){
         entries.push({row,job,result});
         groups.delete(root);groups.set(root,entries);
       }
+      let destination;
       for(const [root,entries] of [...groups].reverse()){
         if(production&&!entries.some(e=>['board','story','review',...Object.keys(videoActions)].includes(e.job.kind)))continue;
         const box=conversation(root,entries);
         for(const {job,row,result} of entries){
           const state=result?.state||'queued';
           const card=el(box,'article');
+          if(target===row.item){
+            expanded.add(root);box.open=true;
+            archived=hidden.has(root);limit=groups.size;
+            destination=card;card.classList.add('push-focus');
+          }
           const legacy=job.agent==='gemini'&&/^gemini-3/.test(job.model||'');
           el(card,'small',(legacy?'Gemini API':agents[job.agent])+' · '+(kinds[job.kind]||videoActions[job.kind]));
           el(card,'p',job.model?modelName(job.model)+' · '+effortNames[job.effort]:'Параметры модели не записаны','selection');
@@ -420,6 +427,11 @@ function jobs(production=false){
 
       if(production&&!history.children.length)status.textContent='Пока нет сценариев или роликов.';
       filter(archived);
+      if(target){
+        if(destination)requestAnimationFrame(()=>destination.scrollIntoView({block:'start'}));
+        else status.textContent='Задание недоступно в последних переписках.';
+        target=null;
+      }
     }catch{status.textContent='Нет связи. Повторяем запрос автоматически.'}
     finally{loading=false}
   }

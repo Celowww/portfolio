@@ -16,6 +16,7 @@ function tabTitle(section){
 }
 function setChannel(next){
   if(channel===next)return;
+  pushView=null;
   if(data){
     views.set(channel,{active,panes,selected,days,postOrder,postPeriod,comparisonKey,pair:[...pair]});
     const state=views.get(next);
@@ -110,6 +111,7 @@ async function request(path, method='GET', body) {
 function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
   clearTimeout(expiry);
   scene?.stop(); scene=null;
+  pushView=null;
   channels=token=data=null;
   views.clear();panes={};draftScripts.clear();taskSeed=null;selectedPlan=selectedReport=undefined;
   days='today';postOrder='views';postPeriod='0';comparisonKey='views';
@@ -129,6 +131,7 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   tabTitle('Вход');
 }
 $('exit').onclick = () => {
+  pushQueue=[];
   clearScripts();
   request('auth/v1/logout?scope=local','POST').catch(()=>{});
   closeSession();
@@ -214,6 +217,7 @@ login.onsubmit = async event => {
     login.hidden = $('entry').hidden = true;
     $('workspace').hidden = $('exit').hidden = false;
     animateAI();
+    if(pushQueue.length)openPush();
     $('error').textContent = '';
   } catch (error) {
     if(epoch!==generation)return;
@@ -295,7 +299,7 @@ function overview() {
   if(active==='Главная')drawInsights();
   const bar = el(content,'div',null,'tools platforms');
   for (const [id,label] of Object.entries(labels)) {
-    if (data.own[id]) button(bar,label,()=>{selected=id;render()},selected===id);
+    if (data.own[id]) button(bar,label,()=>{pushView=null;selected=id;render()},selected===id);
   }
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
   const platform = data.own[selected];
@@ -311,7 +315,7 @@ function overview() {
   const compact=el(content,'div',null,'compact-period');
   const network=optionsFor(compact,'Площадка',Object.entries(labels).filter(([k])=>data.own[k]));
   network.value=selected;
-  network.onchange=()=>{selected=network.value;render()};
+  network.onchange=()=>{pushView=null;selected=network.value;render()};
   const interval=optionsFor(compact,'Период',periodChoices);
   interval.value=String(days);
   interval.onchange=()=>{days=interval.value==='today'?'today':Number(interval.value);render()};
@@ -412,7 +416,7 @@ function director() {
 }
 function render() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
-  $('sync').textContent=data.updated?'Последние данные · '+when(data.updated):'Ждём первый замер';
+  $('sync').textContent=data.updated?'Обновлено · '+sampleTime(Date.parse(data.updated))+' МСК':'Ждём первый замер';
   $('sync').title=data.hourly?.at?'Последний сбор в облаке '+when(data.hourly.at):'';
   scene?.stop();scene=null;
   tabTitle(active);
@@ -442,7 +446,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   content.replaceChildren();
   el(content,'h1',active);
   content.dataset.section=active;
-  try{sections[active]();animateAI()}catch(error){
+  try{pushDetail();sections[active]();animateAI()}catch(error){
     el(content,'p','Не удалось показать раздел. Обнови данные или выбери другую вкладку.','down').role='alert';
     console.error(error);
   }
@@ -488,6 +492,7 @@ function showHealth(){
     if(left!==null && left<=0)state='error';
     else if(state==='ok' && (stale || (left!==null && left<14)))state='warning';
     const line=el(list,'div',null,'health-row');
+    line.id='health-'+key;
     el(line,'strong',label);
     el(line,'span',names[state],'health-state '+state);
     const details=el(line,'div');

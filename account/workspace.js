@@ -18,6 +18,7 @@ function clearScripts(){
   }
 }
 function navigate(name,pane){
+  pushView=null;pushSerial++;
   active=name;
   if(pane)panes[name]=pane;
   window.scrollTo(0,0);

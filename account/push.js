@@ -49,3 +49,113 @@ async function pushSettings(){
     }
   }
 }
+
+// Only identifiers and event time travel with the notification.
+// All titles and measurements come from the authenticated dashboard.
+let pushQueue=[],pushView=null,pushSerial=0;
+function receivePush(targets){
+  if(!Array.isArray(targets))return;
+  pushQueue=targets.slice(0,4).filter(t=>t&&(
+    t.kind==='settings'||(t.kind==='job'&&typeof t.item==='string'&&t.item.startsWith('job:'))||
+    (['rise','error'].includes(t.kind)&&['cars','ai'].includes(t.channel)&&
+     Object.hasOwn(labels,t.network)&&Number.isSafeInteger(t.at)&&t.at>0&&t.at<1e10)));
+  if(pushQueue.length)openPush();
+}
+function pushHash(){
+  if(!location.hash.startsWith('#push='))return;
+  const raw=location.hash.slice(6);
+  history.replaceState(null,'',location.pathname+location.search);
+  try{receivePush(JSON.parse(decodeURIComponent(raw)))}catch{}
+}
+window.addEventListener('hashchange',pushHash);
+window.addEventListener('DOMContentLoaded',pushHash);
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data?.type==='open-push')receivePush(e.data.targets);
+  });
+  navigator.serviceWorker.getRegistration('./').then(r=>r?.update()).catch(()=>{});
+}
+async function openPush(index=0){
+  if(!token||!data||!pushQueue.length)return;
+  if(Date.now()>=expiresAt){closeSession();return}
+  const batch=pushQueue,entry=batch[index],serial=++pushSerial,epoch=generation;
+  const valid=()=>serial===pushSerial&&epoch===generation&&token;
+  let project=entry.channel||channel,section='Аналитика',pane='Уведомления',problem='';
+  try{
+    if(entry.kind==='job'){
+      const records=await request('rest/v1/revaro_feedback?select=note&item=eq.'+encodeURIComponent(entry.item)+'&limit=1');
+      if(!valid())return;
+      project=JSON.parse(records[0].note).channel==='ai'?'ai':'cars';
+      section='AI-агенты';pane='Чаты и задания';
+    }else if(entry.kind==='error'){
+      section='API и токены';pane='';
+    }else if(entry.kind==='rise'){
+      pane='Графики';
+      const group=channels[project].own[entry.network];
+      if(!group||!(Date.parse(group.at)>=entry.at*1000))await refresh();
+    }
+  }catch{problem='Не удалось загрузить событие. Проверь подключение и повтори.'}
+  if(!valid())return;
+  pushQueue=[];
+  pushView=null;
+  setChannel(project);
+  if(entry.network)selected=entry.network;
+  pushView={entry,batch,index,problem};
+  active=section;
+  if(pane)panes[section]=pane;
+  render();
+  window.scrollTo(0,0);
+}
+function pushDetail(){
+  const view=pushView;
+  if(!view)return;
+  const {entry:e,batch,index,problem}=view;
+  const box=el(content,'article',null,'push-detail');
+  const bar=el(box,'div',null,'tools');
+  if(batch.length>1){
+    batch.forEach((v,i)=>button(bar,(i+1)+' · '+(labels[v.network]||'Задание'),()=>{
+      pushQueue=batch;openPush(i);
+    },index===i));
+  }
+  button(bar,'Закрыть',()=>{pushView=null;box.remove()});
+  if(problem){
+    el(box,'p',problem);
+    button(box,'Повторить',()=>{pushQueue=batch;openPush(index)});
+    return;
+  }
+  if(e.kind==='job')return el(box,'b','Задание из уведомления');
+  if(e.kind==='settings')return box.remove();
+  el(box,'small',(channel==='ai'?'AI':'Авто')+' · '+labels[e.network]+' · '+sampleTime(e.at*1000)+' МСК');
+  if(e.kind==='error'){
+    el(box,'h2','Ошибка сбора');
+    const status=data.cycles?.[e.network];
+    el(box,'p',status?.state==='ok'&&status.at>=e.at?'Сбор восстановлен.':'Проверь последнее обновление и доступ к площадке.');
+    button(box,'Показать подключение',()=>document.getElementById('health-'+e.network)?.scrollIntoView({block:'center'}));
+    return;
+  }
+  el(box,'h2','Ускорились просмотры');
+  const post=data.own[e.network]?.items.find(p=>String(p.id)===e.post);
+  if(!post)return el(box,'p','Публикации пока нет в текущем снимке. Обнови данные.');
+  el(box,'h3',post.title||'Публикация '+post.id);
+  if(post.url){
+    const link=el(box,'a','Открыть публикацию');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';
+  }
+  const points=[2,1,0].map(h=>{
+    const time=e.at*1000-h*3600000;
+    return post.hist.filter(p=>Number.isFinite(p.views)&&Math.abs(Date.parse(p.t)-time)<=(h?900000:999))
+      .sort((a,b)=>Math.abs(Date.parse(a.t)-time)-Math.abs(Date.parse(b.t)-time)||a.views-b.views)[0];
+  });
+  if(points.some(p=>!p))return el(box,'p','Для этого события уже нет всех трёх замеров. Сейчас просмотров — '+format(post.views)+'.');
+  const [a,b,c]=points.map(p=>p.views),gains=[b-a,c-b];
+  el(box,'p','За второй интервал на '+format(gains[1]-gains[0])+' просмотров больше. Всего на момент уведомления — '+format(c)+'.');
+  const chart=el(box,'div',null,'push-chart');
+  gains.forEach((gain,i)=>{
+    const row=el(chart,'div');
+    const clock=p=>moscowClock.format(new Date(p.t));
+    el(row,'span',clock(points[i])+' – '+clock(points[i+1])+' МСК');
+    el(row,'strong',signed(gain));
+    const meter=el(row,'progress');
+    meter.max=Math.max(...gains,1);meter.value=Math.max(0,gain);
+    meter.setAttribute('aria-label',i?'Второй интервал':'Первый интервал');
+  });
+}
