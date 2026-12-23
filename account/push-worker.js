@@ -2,17 +2,28 @@
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('push',event=>{
-  let payload={};
+  let payload;
   try{payload=event.data.json()}catch{}
-  event.waitUntil(self.registration.showNotification('REVARO',{
-    body:payload.body||'В кабинете есть обновления.',icon:'./app-192.png',
-    data:payload.targets||[{kind:'settings'}]
-  }));
+  const body=typeof payload?.body==='string'&&payload.body||'В кабинете есть обновления.';
+  const basic={body,icon:'./app-192.png'};
+  event.waitUntil((async()=>{
+    if(Array.isArray(payload?.targets)&&payload.targets.length){
+      try{
+        await self.registration.showNotification('REVARO',{...basic,data:JSON.stringify(payload.targets)});
+        return;
+      }catch{}
+    }
+    await self.registration.showNotification('REVARO',basic);
+  })());
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{
-    const targets=event.notification.data||[{kind:'settings'}];
+    let targets=event.notification.data;
+    if(typeof targets==='string'){
+      try{targets=JSON.parse(targets)}catch{targets=null}
+    }
+    if(!Array.isArray(targets)||!targets.length)targets=[{kind:'settings'}];
     const url=new URL(self.registration.scope);
     url.hash='push='+encodeURIComponent(JSON.stringify(targets));
     const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
