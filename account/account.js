@@ -129,6 +129,7 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   tabTitle('Вход');
 }
 $('exit').onclick = () => {
+  clearScripts();
   request('auth/v1/logout?scope=local','POST').catch(()=>{});
   closeSession();
 };
@@ -185,6 +186,7 @@ async function refresh(background=false) {
     ai:{limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
+  for(const project of Object.keys(channels))restoreScript(project);
   notes.clear();
   for (const row of feedback) notes.set(row.item,row.note);
   render();
@@ -290,6 +292,7 @@ function profileBanner(){
 }
 function overview() {
   drawCycles();
+  if(active==='Главная')drawInsights();
   const bar = el(content,'div',null,'tools platforms');
   for (const [id,label] of Object.entries(labels)) {
     if (data.own[id]) button(bar,label,()=>{selected=id;render()},selected===id);
@@ -469,6 +472,7 @@ function showHealth(){
   const names={ok:'В норме',warning:'Внимание',error:'Ошибка',empty:'Нет данных'};
   const now=Date.now()/1000;
   el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
+  drawCycles();
   drawLimits();
   el(content,'h2','Доступ и продление');
   const list=el(content,'div',null,'health-list');

@@ -163,3 +163,10 @@ header .brand{font:850 19px system-ui;letter-spacing:-.065em}
   .limit-row .limit-rate,.limit-budget{text-align:right}
   .limit-rate{align-self:start}
 }
+
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.insights .cycle-cell{min-width:0;white-space:normal;overflow-wrap:anywhere;align-items:flex-start}
+.insights .cycle-cell strong{font-size:1.05rem;line-height:1.4;white-space:normal}
+.insights .cycle-cell p{margin:4px 0;line-height:1.45;font-size:.88rem}
+.insights button{white-space:normal;max-width:100%}
+.insights .insight-grid .cycle-cell{grid-template-columns:minmax(0,1fr);align-content:start;text-align:left}.insights .cycle-cell strong{text-align:left}

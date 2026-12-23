@@ -20,7 +20,8 @@ function sharedTimes(posts,metric){
   return [...(common||[])].sort((a,b)=>b-a);
 }
 function subscriberOnly(){
-  return data.telegramOfficial===false || !!data.hourly && data.cycles?.telegram?.state==='partial';
+  const tg=data.own.telegram;
+  return !tg?.items.some(p=>Number.isFinite(p.views)&&Date.parse(p.at)===Date.parse(tg.at));
 }
 function intervalFor(key){
   return (data.hourly?30:cadence[key])*(data.limits?.[key]?.factor||1);
@@ -50,8 +51,8 @@ function drawCycles(){
     const at=Date.parse(platform?.at);
     const count=posts.filter(p=>Date.parse(p.at)===at&&Number.isFinite(p.views)).length;
     const fault=result && !(result.at*1000<at) && ({error:'Ошибка',paused:'Пауза',partial:'Частично',empty:'Нет публикаций'})[result.state];
-    const stale=Date.now()-at>(minutes+8)*60000;
-    const status=subs && !stale && fault==='Частично'?'Подписчики':fault||(platform?.ok===false?'Ошибка':!posts.length?'Нет данных':stale?'Устарело':count<posts.length?'Частично':'Обновлено');
+    const stale=!Number.isFinite(at)||Date.now()-at>(minutes+8)*60000;
+    const status=stale&&platform?.at&&fault!=='Ошибка'?'Устарело':subs && !stale && fault==='Частично'?'Подписчики':fault||(platform?.ok===false?'Ошибка':!posts.length?'Нет данных':stale?'Устарело':count<posts.length?'Частично':'Обновлено');
     if(!subs){
       if(!posts.length&&result?.state!=='empty')complete=false;
       all.push(...posts);
@@ -171,7 +172,7 @@ function drawLimits(){
       el(info,'span','Стандартный лимит · Sandbox');
     }else{
       el(info,'b',subscriberOnly()?'Только подписчики':'Подписчики и просмотры');
-      el(info,'span',data.telegramOfficial?'Сеанс на Mac':'Нужен вход на Mac для просмотров');
+      el(info,'span',data.telegramOfficial?'Сеанс на Mac':'Последние открытые посты t.me/s · возможны округления');
     }
     const rate=el(row,'div',null,'limit-rate');
     const state=r.factor===0?'Пауза':r.factor>1?'Замедлено':'По плану';

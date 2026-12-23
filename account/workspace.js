@@ -2,6 +2,21 @@
 let panes={},taskSeed=null;
 const draftScripts=new Map();
 
+const scriptKey=project=>'revaro.owner.script.v1.'+project;
+function restoreScript(project){
+  if(!draftScripts.has(project)){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(scriptKey(project)));
+      if(typeof saved?.title==='string'&&typeof saved.body==='string')draftScripts.set(project,saved);
+    }catch{}
+  }
+  return draftScripts.get(project);
+}
+function clearScripts(){
+  for(const key of ['cars','ai']){
+    try{sessionStorage.removeItem(scriptKey(key))}catch{}
+  }
+}
 function navigate(name,pane){
   active=name;
   if(pane)panes[name]=pane;
@@ -24,13 +39,13 @@ function prepareTask(kind,text){
   navigate('AI-агенты','Чаты и задания');
 }
 function newScript(title,body){
-  const existing=draftScripts.get(channel);
+  const existing=restoreScript(channel);
   if(existing&&(existing.title||existing.body)&&!confirm('Заменить текущий черновик сценария выбранной темой?'))return;
   draftScripts.set(channel,{title,body});
   navigate('Производство','Сценарий');
 }
 function scriptEditor(){
-  const script=draftScripts.get(channel)||{title:'',body:''};
+  const script=restoreScript(channel)||{title:'',body:''};
   draftScripts.set(channel,script);
   const box=el(content,'article',null,'script-editor');
   el(box,'small',channel==='ai'?'REVARO AI':'REVARO Авто');
@@ -54,7 +69,12 @@ function scriptEditor(){
   const update=()=>{
     script.title=title.value;script.body=body.value;
     save.disabled=!text();send.disabled=!text()||text().length>650;
-    hint.textContent=text().length>650?'Для отправки агенту сократи текст до 650 символов.':'Черновик хранится до выхода или перезагрузки страницы.';
+    try{
+      if(text())sessionStorage.setItem(scriptKey(channel),JSON.stringify(script));
+      else sessionStorage.removeItem(scriptKey(channel));
+      hint.textContent=text()?'Сохранено в этой вкладке до выхода или её закрытия.':'Черновик сохраняется при вводе.';
+    }catch{hint.textContent='Автосохранение недоступно. Скачай текст перед перезагрузкой.'}
+    if(text().length>650)hint.textContent+=' Для отправки агенту сократи текст до 650 символов.';
   };
   title.oninput=body.oninput=update;update();
   button(box,'Выбрать тему из подборки',()=>navigate('Идеи и тренды','Подборка')).className='chart-link';
