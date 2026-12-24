@@ -74,13 +74,14 @@ let readAt=0;
 try{readAt=Number(localStorage.getItem(readKey))||0}catch{}
 function activity(){
   const events=[];
+  const cutoff=Date.now()-2*dayMs;
   for(const [id,p] of Object.entries(data.own)){
     for(const [key,name] of [['views','Просмотры канала'],['subs','Подписчики']]){
       const points=p.timeline.filter(x=>Number.isFinite(x[key])&&Number.isFinite(Date.parse(x.t)))
         .map(x=>({x:Date.parse(x.t),y:x[key]})).sort((a,b)=>a.x-b.x);
       for(let i=1;i<points.length;i++){
-        const c=changeOf([points[i-1],points[i]]);
-        if(c.diff&&c.end.x>=Date.now()-2*dayMs)events.push({...c,id,name});
+        if(points[i].x<cutoff||points[i].y===points[i-1].y)continue;
+        events.push({...changeOf([points[i-1],points[i]]),id,name});
       }
     }
   }

@@ -199,7 +199,7 @@ window.addEventListener('storage',e=>{
   if(e.key===deviceKey&&!e.newValue){pushQueue=[];closeSession()}
 });
 window.addEventListener('pagehide',closeSession);
-window.addEventListener('pageshow',()=>{if(standalone&&savedRefresh()&&!token)enter(true)});
+window.addEventListener('pageshow',event=>{if(event.persisted&&standalone&&savedRefresh()&&!token)enter(true)});
 $('remember').defaultChecked=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 
 function rows(list){
@@ -503,7 +503,9 @@ function director() {
 }
 function render() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
-  $('sync').textContent=data.updated?'Обновлено · '+sampleTime(Date.parse(data.updated))+' МСК':'Ждём первый замер';
+  const scoped=active==='Главная'||active==='Аналитика';
+  const latest=Date.parse(scoped?data.own[selected]?.at:data.updated);
+  $('sync').textContent=Number.isFinite(latest)?(scoped?labels[selected]:'Последний замер')+' · '+sampleTime(latest)+' МСК':'Ждём первый замер';
   $('sync').title=data.hourly?.at?'Последний сбор в облаке '+when(data.hourly.at):'';
   scene?.stop();scene=null;
   tabTitle(active);
@@ -543,7 +545,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
 $('reload').prepend(glyph('reload'));
 
 function animateAI(){
-  if(channel!=='ai'||$('workspace').hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(channel!=='ai'||$('workspace').hidden||matchMedia('(prefers-reduced-motion: reduce), (max-width: 700px)').matches)return;
   const parts=new Map();
   const names=['Grid','Type','Stats','Signal'];
   content.querySelectorAll(':scope > h1,.profile-banner,.growth .figure,:scope > .video-pair > article').forEach((node,i)=>{
@@ -587,6 +589,8 @@ function showHealth(){
     let term=key==='telegram'?'Бессрочный':row?.auto_refresh?'Автообновление':'Срок неизвестен';
     if(left!==null)term=left<=0?'Срок истёк':(left<1?'Меньше суток':Math.floor(left)+' дн.')+(key==='tiktok'?' до повторного входа':'');
     el(details,'span',valid?term:'Ждём проверку на Mac');
+    const latest=Date.parse(data.own[key]?.at);
+    el(details,'div',Number.isFinite(latest)?'Последний замер · '+sampleTime(latest)+' МСК':'Пока нет замеров','health-info');
     const sample=Date.parse(data.cloudSamples?.[key]);
     el(details,'div',Number.isFinite(sample)?'Последний замер в облаке · '+sampleTime(sample)+' МСК':'Облачный замер пока не подтверждён','health-info');
     if(valid){
@@ -599,3 +603,6 @@ function showHealth(){
     el(line,'div',valid?'Проверено '+date(row.last_checked_at*1000):'—','health-time');
   }
 }
+
+// Deferred script: start restoring before images and the pageshow event.
+if(standalone&&savedRefresh()&&!token)enter(true);
