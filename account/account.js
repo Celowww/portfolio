@@ -244,13 +244,13 @@ async function refresh(background=false) {
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
   if(background&&!canPollMetrics())return;
   const {aiOwn,cloudStudio,battle,tokenHealth,cycles,lastManual,metricLimits,macLedger,aiHourly,telegramOfficial,...cars}=snapshot;
-  if(background && !metricsAged() && data.updated===(channel==='cars'?cars.updated:Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1))
+  if(background && data.resourceUsage?.at===snapshot.resourceUsage?.at && !metricsAged() && data.updated===(channel==='cars'?cars.updated:Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1))
       && JSON.stringify(data.cycles)===JSON.stringify(cycles?.[channel]) && data.lastManual===lastManual
       && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
   const ai=platforms(aiOwn,cycles?.ai);
   channels={
     cars:{...cars,cloudSamples:snapshot.cloudSamples?.cars,limits:metricLimits?.cars,telegramOfficial,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
-    ai:{cloudSamples:snapshot.cloudSamples?.ai,limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    ai:{voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,cloudSamples:snapshot.cloudSamples?.ai,limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
   };
   data=channels[channel];
   for(const project of Object.keys(channels))restoreScript(project);
@@ -570,6 +570,7 @@ function showHealth(){
   const now=Date.now()/1000;
   el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
   drawCycles();
+  resourceLimits();
   drawLimits();
   el(content,'h2','Доступ и продление');
   const list=el(content,'div',null,'health-list');

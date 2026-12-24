@@ -81,10 +81,10 @@ function usage(){
     finally{loading=false}
     if(!box.isConnected||!data)return;
     draw();
-    if(failed)el(panel,'p','Не удалось обновить лимиты. Повтор через 30 секунд.','down');
+    if(failed)el(panel,'p','Не удалось обновить лимиты. Повтор через две минуты.','down');
   };
   if(!data.usage?.at||Date.now()-data.usage.at>30000)tick();
-  usageTimer=setInterval(tick,30000);
+  usageTimer=setInterval(tick,120000);
   document.onvisibilitychange=tick;
 }
 function mediaURL(path){

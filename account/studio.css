@@ -315,3 +315,9 @@ button:disabled{opacity:.55;cursor:default}
  #content .growth .figure>span{min-height:3em}
  #content .growth .figure>b{font-size:13px;letter-spacing:-.03em}
 }
+.resources{margin:12px 0;overflow-wrap:anywhere}
+.resources summary{cursor:pointer;font-weight:650;padding:12px 0}
+.resources a{color:var(--accent);font-size:13px}
+.resources .limit-list>p{padding:12px 16px}
+.resources .limit-row>*{min-width:0}
+.resources .limit-row>span{margin:0}

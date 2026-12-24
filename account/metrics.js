@@ -118,7 +118,7 @@ function canPollMetrics(){
     ![...content.querySelectorAll('input[type=search]')].some(n=>n.value) &&
     content.querySelectorAll('.post-list details').length<=6;
 }
-let metricsBusy=false;
+let metricsBusy=false,lastPoll=0;
 setInterval(async()=>{
   content.querySelector('.cycle-clock')?.update?.();
   if(metricsBusy||!canPollMetrics())return;
@@ -126,6 +126,9 @@ setInterval(async()=>{
   const slot=Math.floor(Date.now()/300000)*300000;
   const recentRequest=Math.max(data.lastManual||0,Number(notes.get('metrics:both'))||0)*1000;
   if(Date.now()-recentRequest>900000 && Date.parse(data.updated)>=slot && !metricsAged())return;
+  const gap=Date.now()-recentRequest<900000?60000:data.hourly?300000:120000;
+  if(Date.now()-lastPoll<gap)return;
+  lastPoll=Date.now();
   metricsBusy=true;
   const epoch=generation;
   try{await refresh(true)}
