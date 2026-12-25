@@ -11,8 +11,8 @@
 
 ### Публичный сайт (`/`)
 - Интерактивная живая сборка страницы с переключением **RU / EN**.
-- Витрина проектов экосистемы REVARO и рабочих модулей.
-- Локальные шрифты в `fonts/` (`Inter`, `Manrope`, `JetBrains Mono`, `Caveat`, `cyrillic + latin`, без запросов к Google Fonts) и строгий CSP (`font-src 'self'`).
+- Витрина обоих направлений экосистемы: **REVARO Cars** и **REVARO AI** (конструктор промптов, облачная аналитика 24/7, AI-кабинет и 3 живых ролика 60 FPS с ленивой подгрузкой превью).
+- Матрица из **8 рабочих модулей** и предзагрузка локальных шрифтов (`fonts/` — `Inter`, `Manrope`, `JetBrains Mono`, `Caveat`, `cyrillic + latin`, без запросов к Google Fonts, строгий CSP `font-src 'self'`).
 - SEO-база: `robots.txt` (с запретом `/account/`), `sitemap.xml`, `canonical`, OpenGraph и JSON-LD (`Person` + `WebSite`).
 - Адаптивная вёрстка без сборщика: чистые HTML, CSS и JavaScript.
 

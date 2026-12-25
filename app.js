@@ -57,8 +57,8 @@
 
       'flagship.eyebrow': 'ФЛАГМАНСКИЙ ПРОЕКТ',
       'flagship.title': 'REVARO — автономная медиа-экосистема',
-      'flagship.cars': '23 модели, 38 поколений, 76 модификаций, подбор по платежу и калькулятор',
-      'flagship.ai': '6 промптов с конструктором полей, живые кейсы и автоматизация',
+      'flagship.cars': '28 моделей, 44 поколения, 83 модификации, подбор по платежу и PDF-база',
+      'flagship.ai': 'Интерактивный конструктор промптов, диплинки, кейсы и 3D-лаборатория',
       'flagship.subtitle':
         'У REVARO два направления. В Cars я собираю базу цен и выпускаю видео об автомобилях. В AI показываю, как разрабатывать приложения с нейросетями и создавать видео от промпта до монтажа.',
       'flagship.badge': 'LIVE ECOSYSTEM // PRODUCTION',
@@ -77,6 +77,25 @@
       'flagship.stackEyebrow': 'АРХИТЕКТУРНЫЙ СТЕК REVARO (L0–L5)',
       'flagship.stackHint': 'Нажмите на слой, чтобы изучить детали',
 
+      'flagshipAi.badge': 'LIVE ECOSYSTEM // REVARO AI',
+      'flagshipAi.title': 'REVARO AI — ИИ-инструменты, медиа-продакшн и автоматизация на практике',
+      'flagshipAi.desc':
+        'Второе боевое направление экосистемы: интерактивный сайт с конструктором промптов и диплинками, отдельный Remotion-конвейер с процедурным 3D и UI-анимациями 60 FPS, облачная аналитика 5 площадок каждые 15 минут и AI-ветка закрытого PWA-кабинета.',
+      'flagshipAi.siteLabel': 'Сайт REVARO AI',
+      'flagshipAi.d1Title': 'Промпт-конструктор и 3D-лаборатория',
+      'flagshipAi.d1Desc':
+        '6 интерактивных шаблонов с живыми полями, диплинками ?prompt= и Canvas-роем агентов. Чистая статика 1,3 МБ без трекеров и сторонних скриптов.',
+      'flagshipAi.d2Title': 'Облачные метрики 24/7 и AI-кабинет',
+      'flagshipAi.d2Desc':
+        'Supabase Edge Function + pg_cron каждые 15 минут, кросс-площадочная сводка «Ролики», Web Push с гибкими правилами на iPhone и очередь ИИ-заданий.',
+      'flagshipAi.d3Title': 'AI-продакшн и изолированный автопостинг',
+      'flagshipAi.d3Desc':
+        'Отдельный Remotion motion-kit (процедурное 3D, UI-анимации, кинетическая типографика) и полностью изолированный профиль публикации.',
+      'flagshipAi.showcaseTitle': 'ГОТОВЫЕ РОЛИКИ REVARO AI · 60 FPS',
+      'flagshipAi.s1Tag': 'AI-АГЕНТ · 60 FPS',
+      'flagshipAi.s2Tag': 'ОБЗОР · 3D & МОУШН',
+      'flagshipAi.s3Tag': 'SHOWREEL · 60 FPS',
+
       'layers.L0.short': 'Исходники и апскейл',
       'layers.L1.short': 'Сценарий и голос',
       'layers.L2.short': 'Моушн-студия',
@@ -88,7 +107,7 @@
       'systems.title': 'Реальные рабочие модули',
       'systems.subtitle':
         'Отдельные инструменты и пайплайны, собранные в продакшн. Каждый модуль можно адаптировать под задачу клиента.',
-      'systems.filterAll': 'Все модули (7)',
+      'systems.filterAll': 'Все модули (8)',
       'systems.filterAi': 'AI & Автоматизация',
       'systems.filterMotion': 'Моушн & Медиа',
       'systems.filterWeb': 'Сайты & Боты',
@@ -114,6 +133,9 @@
       'systems.m7Title': 'Облачный трекинг и PWA-кабинет',
       'systems.m7Desc':
         'Автосбор метрик 5 площадок каждые 15 минут на Supabase Edge Functions, сжатие истории и закрытый мобильный кабинет с Web Push на iPhone.',
+      'systems.m8Title': 'Конструктор промптов и Canvas-лаборатория',
+      'systems.m8Desc':
+        'Интерактивный сайт REVARO AI: шаблоны с живыми полями, прямыми диплинками ?prompt= и процедурной 3D-анимацией роя агентов без единой зависимости.',
 
       'services.eyebrow': 'ФОРМАТЫ РАБОТЫ',
       'services.title': 'Чем могу помочь',
@@ -143,6 +165,7 @@
       'contact.title': 'Соберём сильный продукт под вашу задачу.',
       'contact.subtitle':
         'AI-агенты и автоматизация, сайты под ключ или моушн-монтаж. Напишите в Telegram — обсудим задачу коротко и по делу.',
+      'contact.steps': '1. Короткий бриф в Telegram · 2. План и оценка сроков · 3. Реализация под ключ с проверкой',
       'contact.cta': 'Написать в Telegram (@celowwww)',
       'contact.copy': 'Скопировать @celowwww',
       'contact.copied': 'Скопировано: @celowwww',
@@ -212,8 +235,8 @@
 
       'flagship.eyebrow': 'FLAGSHIP DEPLOYMENT',
       'flagship.title': 'REVARO — Autonomous Media Ecosystem',
-      'flagship.cars': '23 models, 38 generations, 76 trims, monthly payment finder & calculator',
-      'flagship.ai': '6 prompts with interactive builder, live cases & automation',
+      'flagship.cars': '28 models, 44 generations, 83 trims, monthly payment finder & PDF base',
+      'flagship.ai': 'Interactive prompt builder, deep links, live cases & 3D lab',
       'flagship.subtitle':
         'REVARO has two branches. In Cars, I track car prices and produce automotive videos. In AI, I show how to build apps with AI and create videos from the first prompt to the final edit.',
       'flagship.badge': 'LIVE ECOSYSTEM // PRODUCTION',
@@ -232,6 +255,25 @@
       'flagship.stackEyebrow': 'REVARO ARCHITECTURAL STACK (L0–L5)',
       'flagship.stackHint': 'Click any layer to inspect details',
 
+      'flagshipAi.badge': 'LIVE ECOSYSTEM // REVARO AI',
+      'flagshipAi.title': 'REVARO AI — Practical AI Tools, Motion Production & Automation',
+      'flagshipAi.desc':
+        'The second live branch of the ecosystem: an interactive prompt builder site with deep links, a dedicated 60 FPS Remotion pipeline with procedural 3D & UI motion, 15-minute 5-platform cloud analytics, and the AI workspace of the private owner PWA.',
+      'flagshipAi.siteLabel': 'REVARO AI Site',
+      'flagshipAi.d1Title': 'Prompt Builder & 3D Lab',
+      'flagshipAi.d1Desc':
+        '6 interactive templates with live input fields, ?prompt= deep links, and a Canvas agent swarm. Pure 1.3 MB static site with zero trackers.',
+      'flagshipAi.d2Title': '24/7 Cloud Metrics & AI Cabinet',
+      'flagshipAi.d2Desc':
+        'Supabase Edge Function + pg_cron every 15 minutes, cross-platform Releases summary, customizable iPhone Web Push rules, and AI task queue.',
+      'flagshipAi.d3Title': 'AI Motion & Isolated Autoposting',
+      'flagshipAi.d3Desc':
+        'Dedicated Remotion motion kit (procedural 3D, UI animations, kinetic typography) with a strictly isolated publishing profile.',
+      'flagshipAi.showcaseTitle': 'LIVE REVARO AI RELEASES · 60 FPS',
+      'flagshipAi.s1Tag': 'AI AGENT · 60 FPS',
+      'flagshipAi.s2Tag': 'REVIEW · 3D & MOTION',
+      'flagshipAi.s3Tag': 'SHOWREEL · 60 FPS',
+
       'layers.L0.short': 'Ingest & Upscale',
       'layers.L1.short': 'Script & Voice',
       'layers.L2.short': 'Motion Studio',
@@ -243,7 +285,7 @@
       'systems.title': 'Production Modules',
       'systems.subtitle':
         'Standalone tools and pipelines running in production today. Each module can be tailored for a client workflow.',
-      'systems.filterAll': 'All Modules (7)',
+      'systems.filterAll': 'All Modules (8)',
       'systems.filterAi': 'AI & Automation',
       'systems.filterMotion': 'Motion & Media',
       'systems.filterWeb': 'Web & Bots',
@@ -269,6 +311,9 @@
       'systems.m7Title': 'Cloud Metrics Engine & Owner PWA',
       'systems.m7Desc':
         'Automated 15-minute 5-platform analytics on Supabase Edge Functions, history compaction, and a private iPhone PWA dashboard with Web Push alerts.',
+      'systems.m8Title': 'Prompt Studio & Canvas Lab',
+      'systems.m8Desc':
+        'Interactive REVARO AI web app: editable prompt templates, shareable ?prompt= deep links, and a zero-dependency procedural 3D agent swarm.',
 
       'services.eyebrow': 'SERVICES',
       'services.title': 'How I can help',
@@ -298,6 +343,7 @@
       'contact.title': "Let's build something strong for your goal.",
       'contact.subtitle':
         'AI agents & automation, turnkey websites, or motion editing. Reach out on Telegram — clear scope, fast response.',
+      'contact.steps': '1. Short brief on Telegram · 2. Plan & timeline · 3. Turnkey build & QA',
       'contact.cta': 'Message on Telegram (@celowwww)',
       'contact.copy': 'Copy @celowwww',
       'contact.copied': 'Copied: @celowwww',
@@ -519,7 +565,7 @@
     'tel-1': 'registerService("01 // AI", { bots: true, agents: true })',
     'tel-2': 'registerService("02 // WEB", { responsive: true, ruEn: true })',
     'tel-3': 'registerService("03 // MOTION", { engine: "Remotion", fps: 60 })',
-    'hero-kpi': 'hydrateKPI([5, "4K·60", 7, "100%"])',
+    'hero-kpi': 'hydrateKPI([5, "4K·60", 8, "100%"])',
     'about-story': 'compileBio({ flagship: "REVARO", stack: ["AI", "Web", "60fps"] })',
     'principle-1': 'assertPrinciple("01", "Под ключ / Turnkey")',
     'principle-2': 'assertPrinciple("02", "Без лишней воды / Zero Fluff")',
@@ -529,6 +575,10 @@
     'flagship-showcase': 'mountVideoShowcase(["BMW Manifesto", "M5 G90", "Li Auto L6"])',
     'flagship-kpis': 'syncMetrics({ apis: 5, fps: 60, layers: "L0..L5" })',
     'flagship-tabs': 'mountInteractiveStack(["L0","L1","L2","L3","L4","L5"])',
+    'flagship-ai-main': 'deployBranch("REVARO_AI", { prompts: 6, deepLinks: true })',
+    'flagship-ai-links': 'connectAIChannels(["Site", "YT", "TG", "IG"])',
+    'flagship-ai-deliverables': 'mountDeliverables(["WebStudio", "CloudPWA", "Motion60"])',
+    'flagship-ai-showcase': 'mountAIShowcase(["Skydive", "Opus 5.6", "Showreel"])',
     'systems-filter': 'bindMatrixFilters(["all", "ai", "motion", "web"])',
     'sys-1': 'linkModule("Autoposter", { apis: ["TG","YT","IG","TT","TH"] })',
     'sys-2': 'linkModule("RemotionStudio", { resolution: "4K", fps: 60 })',
@@ -537,6 +587,7 @@
     'sys-5': 'linkModule("GPUUpscale", { model: "Real-ESRGAN" })',
     'sys-6': 'linkModule("WebUI", { stack: "HTML/CSS/JS", i18n: true })',
     'sys-7': 'linkModule("CloudPWA", { db: "Supabase", cron: "15m", push: true })',
+    'sys-8': 'linkModule("PromptStudio", { deepLinks: true, zeroDep: true })',
     'srv-1': 'exposeService("01 // AI & Bots", { delivery: "turnkey" })',
     'srv-2': 'exposeService("02 // Turnkey Web", { responsive: true })',
     'srv-3': 'exposeService("03 // Motion 60 FPS", { format: "4K" })',
@@ -588,12 +639,12 @@
       // Keep each role attached to its own work, even after scrolling or replay.
       this.assignments = new Map();
       const roles = {
-        'ui-architect': ['hero-name','flagship-main','srv-2'],
-        'ai-orchestrator': ['hero-cta','flagship-tabs','sys-1','srv-1'],
-        'motion-60fps': ['tel-3','flagship-showcase','sys-2','srv-3'],
+        'ui-architect': ['hero-name','flagship-main','flagship-ai-main','srv-2'],
+        'ai-orchestrator': ['hero-cta','flagship-tabs','flagship-ai-deliverables','sys-1','sys-8','srv-1'],
+        'motion-60fps': ['tel-3','flagship-showcase','flagship-ai-showcase','sys-2','srv-3'],
         'copy-agent': ['hero-manifesto','about-story'],
         'design-token': ['watermark','sys-4'],
-        'revaro-bot': ['tel-1','flagship-platforms','sys-3','sys-7','contact'],
+        'revaro-bot': ['tel-1','flagship-platforms','flagship-ai-links','sys-3','sys-7','contact'],
         'qa-verifier': ['hero-kpi','flagship-kpis','principle-3'],
         'grid-engine': ['tel-2','principle-1','systems-filter'],
         'shader-ops': ['portrait','sys-5'],
@@ -846,11 +897,21 @@
       document.body.style.overflow = '';
     }
 
+    const canHoverVideo = () => {
+      if (!window.matchMedia('(pointer: fine)').matches) return false;
+      const conn = navigator.connection;
+      if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return false;
+      return true;
+    };
+
     items.forEach((item) => {
       const preview = item.querySelector('.showcase-preview-video');
 
       item.addEventListener('mouseenter', () => {
-        if (!preview) return;
+        if (!preview || !canHoverVideo()) return;
+        if (!preview.getAttribute('src') && preview.dataset.src) {
+          preview.setAttribute('src', preview.dataset.src);
+        }
         item.classList.add('is-playing');
         preview.play().catch(() => {});
       });
@@ -895,13 +956,21 @@
       updateScroll();
     }
 
+    if (!window.matchMedia('(pointer: fine)').matches) return;
     const cards = document.querySelectorAll('.card, .telemetry-card, .platform-tile');
     cards.forEach((card) => {
+      let raf = 0, mx = 0, my = 0;
       card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-      });
+        mx = e.clientX;
+        my = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(mx - rect.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(my - rect.top).toFixed(1)}px`);
+        });
+      }, { passive: true });
     });
   }
 

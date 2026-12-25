@@ -2164,3 +2164,77 @@ footer {
 .hero-manifesto .agent-box-code { bottom: -16px; }
 .hero-name-lockup .agent-box-tag, .hero-manifesto .agent-box-tag { top: -12px; }
 .nav-brand { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+/* REVARO AI flagship block & performance */
+.flagship-card--ai {
+  margin-top: 24px;
+  border-color: rgba(130, 150, 255, 0.28);
+  background: linear-gradient(145deg, rgba(16, 22, 42, 0.94), rgba(10, 12, 18, 0.96));
+  box-shadow: 0 24px 60px rgba(32, 52, 140, 0.16);
+}
+.flagship-tag--ai {
+  color: #b7c4ff;
+  border-color: rgba(130, 150, 255, 0.36);
+  background: rgba(94, 118, 255, 0.12);
+}
+.platform-strip--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ai-deliverables-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.ai-deliv-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-deliv-code {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: #aebaff;
+}
+.ai-deliv-card h4 {
+  margin: 0;
+  font: 700 17px/1.28 var(--font-display);
+  color: var(--text);
+}
+.ai-deliv-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.ai-deliv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.contact-steps {
+  margin: -6px auto 28px;
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+@media (max-width: 960px) {
+  .ai-deliverables-grid {
+    grid-template-columns: 1fr;
+  }
+  .platform-strip--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .contact-steps {
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+}
