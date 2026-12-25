@@ -1,5 +1,91 @@
 'use strict';
 const pushKey='BE-vaMvZcDCiDZwMTgan9o-kaYPkUrf7zDtaaXvpQePKsC7mlazOz6CAji3ajOwjz-Xl9OvdcbuBgopXVqCxovc';
+const defaultPushPrefs={cars:true,ai:true,errors:true,minGain:10,factor:2,quietEnabled:false,quietStart:23,quietEnd:8};
+function readPushPrefs(){
+  try{
+    const parsed=JSON.parse(notes.get('push:prefs')||'null');
+    if(!parsed||typeof parsed!=='object')return {...defaultPushPrefs};
+    return {
+      cars:parsed.cars!==false,
+      ai:parsed.ai!==false,
+      errors:parsed.errors!==false,
+      minGain:[10,30,50,100,250,500].includes(Number(parsed.minGain))?Number(parsed.minGain):10,
+      factor:[1.5,2,3].includes(Number(parsed.factor))?Number(parsed.factor):2,
+      quietEnabled:Boolean(parsed.quietEnabled),
+      quietStart:Number.isInteger(Number(parsed.quietStart))&&Number(parsed.quietStart)>=0&&Number(parsed.quietStart)<=23?Number(parsed.quietStart):23,
+      quietEnd:Number.isInteger(Number(parsed.quietEnd))&&Number(parsed.quietEnd)>=0&&Number(parsed.quietEnd)<=23?Number(parsed.quietEnd):8
+    };
+  }catch{return {...defaultPushPrefs}}
+}
+function pushRulesForm(parent){
+  const prefs=readPushPrefs();
+  const wrap=el(parent,'div',null,'push-rules');
+  el(wrap,'h3','Правила уведомлений');
+  const checks=el(wrap,'div',null,'push-rules-checks');
+  function mkCheck(label,checked){
+    const row=el(checks,'label',null,'push-check');
+    const inp=el(row,'input');inp.type='checkbox';inp.checked=checked;
+    el(row,'span',label);
+    return inp;
+  }
+  const carsBox=mkCheck('REVARO Авто',prefs.cars);
+  const aiBox=mkCheck('REVARO AI',prefs.ai);
+  const errBox=mkCheck('Ошибки сбора',prefs.errors);
+  const selects=el(wrap,'div',null,'push-rules-grid');
+  function mkSelect(label,opts,val){
+    const row=el(selects,'label',null,'push-field');
+    el(row,'span',label);
+    const sel=el(row,'select');
+    for(const [v,text] of opts){
+      const o=el(sel,'option',text);o.value=String(v);
+    }
+    sel.value=String(val);
+    return sel;
+  }
+  const gainSel=mkSelect('Порог прироста за час',[10,30,50,100,250,500].map(v=>[v,v+' просм.']),prefs.minGain);
+  const factorSel=mkSelect('Ускорение (множитель)',[[1.5,'1,5×'],[2,'2×'],[3,'3×']],prefs.factor);
+  const quietRow=el(wrap,'div',null,'push-quiet');
+  const qLabel=el(quietRow,'label',null,'push-check');
+  const quietBox=el(qLabel,'input');quietBox.type='checkbox';quietBox.checked=prefs.quietEnabled;
+  el(qLabel,'span','Тихие часы (МСК)');
+  const hours=Array.from({length:24},(_,h)=>[h,String(h).padStart(2,'0')+':00']);
+  const qTimes=el(quietRow,'div',null,'push-quiet-times');
+  const qStart=mkSelect('С',hours,prefs.quietStart);
+  const qEnd=mkSelect('До',hours,prefs.quietEnd);
+  qTimes.append(qStart.parentElement,qEnd.parentElement);
+  const syncQuiet=()=>{qTimes.hidden=!quietBox.checked};
+  quietBox.onchange=syncQuiet;syncQuiet();
+  const actions=el(wrap,'div',null,'push-rules-actions');
+  const save=button(actions,'Сохранить правила',async()=>{
+    const epoch=generation;
+    const next={
+      cars:carsBox.checked,
+      ai:aiBox.checked,
+      errors:errBox.checked,
+      minGain:Number(gainSel.value),
+      factor:Number(factorSel.value),
+      quietEnabled:quietBox.checked,
+      quietStart:Number(qStart.value),
+      quietEnd:Number(qEnd.value)
+    };
+    const note=JSON.stringify(next);
+    save.disabled=true;
+    status.textContent='Сохраняем…';
+    try{
+      await request('rest/v1/revaro_feedback','POST',{item:'push:prefs',note,updated:new Date().toISOString()});
+      if(epoch!==generation)return;
+      notes.set('push:prefs',note);
+      status.textContent='Сохранено';
+    }catch{
+      if(epoch===generation)status.textContent='Не удалось сохранить. Повтори.';
+    }finally{
+      if(epoch===generation)save.disabled=false;
+    }
+  });
+  save.className='primary';
+  const status=el(actions,'span','','caption');
+  status.role='status';
+}
 async function pushSettings(){
   const standalonePwa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const box=standalonePwa?el(content,'details',null,'report-fold push-settings'):el(content,'article',null,'push-settings');
@@ -10,13 +96,17 @@ async function pushSettings(){
   info.role='status';
   if(!standalonePwa){
     info.textContent='На iPhone с iOS 16.4 или новее открой кабинет в Safari. Нажми «Поделиться», затем «На экран Домой». Запусти REVARO с иконки и вернись сюда.';
+    pushRulesForm(box);
     return;
   }
   if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){
-    info.textContent='На этом устройстве push недоступны.';return;
+    info.textContent='На этом устройстве push недоступны.';
+    pushRulesForm(box);
+    return;
   }
   const action=button(box,'Проверяем подписку…',toggle);
   action.disabled=true;
+  pushRulesForm(box);
   const epoch=generation;
   let manager,sub,enabled;
   function show(){

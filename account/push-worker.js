@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./push-store.js?v=1');
-const SHELL_CACHE='revaro-account-shell-v1';
+const SHELL_CACHE='revaro-account-shell-v2';
 const STATIC_EXT=/\.(?:css|js|svg|png|jpg|jpeg|webp|webmanifest)$/i;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

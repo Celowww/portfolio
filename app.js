@@ -57,8 +57,8 @@
 
       'flagship.eyebrow': 'ФЛАГМАНСКИЙ ПРОЕКТ',
       'flagship.title': 'REVARO — автономная медиа-экосистема',
-      'flagship.cars': 'База цен на автомобили в России, сравнение моделей и расчёт расходов',
-      'flagship.ai': 'Разработка с ИИ, генерация видео и библиотека промптов',
+      'flagship.cars': '23 модели, 38 поколений, 76 модификаций, подбор по платежу и калькулятор',
+      'flagship.ai': '6 промптов с конструктором полей, живые кейсы и автоматизация',
       'flagship.subtitle':
         'У REVARO два направления. В Cars я собираю базу цен и выпускаю видео об автомобилях. В AI показываю, как разрабатывать приложения с нейросетями и создавать видео от промпта до монтажа.',
       'flagship.badge': 'LIVE ECOSYSTEM // PRODUCTION',
@@ -212,8 +212,8 @@
 
       'flagship.eyebrow': 'FLAGSHIP DEPLOYMENT',
       'flagship.title': 'REVARO — Autonomous Media Ecosystem',
-      'flagship.cars': 'Car prices in Russia, model comparisons and ownership costs',
-      'flagship.ai': 'AI development, video generation and a prompt library',
+      'flagship.cars': '23 models, 38 generations, 76 trims, monthly payment finder & calculator',
+      'flagship.ai': '6 prompts with interactive builder, live cases & automation',
       'flagship.subtitle':
         'REVARO has two branches. In Cars, I track car prices and produce automotive videos. In AI, I show how to build apps with AI and create videos from the first prompt to the final edit.',
       'flagship.badge': 'LIVE ECOSYSTEM // PRODUCTION',

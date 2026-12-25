@@ -226,3 +226,148 @@ function velocityView(){
     el(winCard,'p','Медиана просмотров за первые 24 часа после выхода (30 дней).','caption');
   }
 }
+
+const releaseStopWords=new Set(['это','как','что','для','или','про','без','при','под','над','все','всё','его','её','они','она','оно','уже','ещё','еще','кто','где','чем','тем','тот','эта','эти','the','and','for','with','you','your','this','that','from','not','are','was','how','what']);
+function releaseTokens(raw){
+  const clean=String(raw||'')
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g,' ')
+    .replace(/#[\p{L}\d_]+/gu,' ')
+    .replace(/[^\p{L}\d\s]+/gu,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+  const tokens=clean.split(' ').filter(t=>t.length>=3&&!releaseStopWords.has(t));
+  return {clean,tokens:new Set(tokens)};
+}
+function releaseMatch(a,b){
+  if(a.pub&&b.pub&&Math.abs(a.pub-b.pub)>4*dayMs)return 0;
+  if(!a.tokens.size||!b.tokens.size){
+    return a.clean.length>=14&&b.clean.length>=14&&a.clean.slice(0,14)===b.clean.slice(0,14)?1:0;
+  }
+  let shared=0;
+  for(const t of a.tokens)if(b.tokens.has(t))shared++;
+  if(!shared)return 0;
+  const union=a.tokens.size+b.tokens.size-shared;
+  const jaccard=shared/union;
+  if(jaccard>=0.38)return jaccard;
+  if(shared>=2&&shared/Math.min(a.tokens.size,b.tokens.size)>=0.5)return Math.max(jaccard,0.35);
+  if(a.clean.length>=14&&b.clean.length>=14&&a.clean.slice(0,14)===b.clean.slice(0,14))return 0.4;
+  return 0;
+}
+function buildReleases(own){
+  const entries=[];
+  for(const [platform,p] of Object.entries(own||{})){
+    for(const post of p.items||[]){
+      if(post.outsidePublicList)continue;
+      const title=String(post.title||'').trim();
+      const pub=Date.parse(post.published_at);
+      const {clean,tokens}=releaseTokens(title);
+      entries.push({
+        platform,post,title:title||('Публикация '+post.id),
+        pub:Number.isFinite(pub)?pub:0,clean,tokens,
+        views:Number.isFinite(post.views)?post.views:0,
+        likes:Number.isFinite(post.likes)?post.likes:0,
+        comments:Number.isFinite(post.comments)?post.comments:0,
+        shares:Number.isFinite(post.shares)?post.shares:0,
+        hasEngage:Number.isFinite(post.likes)||Number.isFinite(post.comments)||Number.isFinite(post.shares)
+      });
+    }
+  }
+  entries.sort((a,b)=>(b.pub||0)-(a.pub||0)||(b.views-a.views));
+  const groups=[];
+  for(const entry of entries){
+    let bestGroup=null,bestScore=0;
+    for(const g of groups){
+      if(g.byPlatform.has(entry.platform))continue;
+      let score=0;
+      for(const member of g.byPlatform.values()){
+        const s=releaseMatch(entry,member);
+        if(s>score)score=s;
+      }
+      if(score>bestScore){bestScore=score;bestGroup=g}
+    }
+    if(bestGroup){
+      bestGroup.byPlatform.set(entry.platform,entry);
+      if(entry.pub&&(!bestGroup.pub||entry.pub<bestGroup.pub))bestGroup.pub=entry.pub;
+    }else{
+      groups.push({byPlatform:new Map([[entry.platform,entry]]),pub:entry.pub});
+    }
+  }
+  return groups.map(g=>{
+    const items=[...g.byPlatform.values()].sort((a,b)=>b.views-a.views);
+    const totalViews=items.reduce((s,x)=>s+x.views,0);
+    const totalEngage=items.reduce((s,x)=>s+x.likes+x.comments+x.shares,0);
+    const anyEngage=items.some(x=>x.hasEngage);
+    const er=totalViews>0&&anyEngage?Math.round(totalEngage/totalViews*1000)/10:null;
+    const coverEntry=items.find(x=>x.post.cover||x.post.localPreview)||items[0];
+    const bestTitle=items.find(x=>x.title&&!/^Публикация \d+$/.test(x.title))?.title||items[0].title;
+    return {
+      items,
+      count:items.length,
+      pub:g.pub,
+      totalViews,
+      er,
+      maxViews:Math.max(...items.map(x=>x.views),1),
+      coverEntry,
+      title:bestTitle
+    };
+  });
+}
+let releaseSort='new',releaseOnlyCross=false;
+function releasesView(){
+  const all=buildReleases(data.own);
+  if(!all.length){
+    el(content,'p','Публикаций пока нет — как только появятся свежие замеры, выпуски сгруппируются автоматически.','caption');
+    return;
+  }
+  const controls=el(content,'div',null,'tools release-tools');
+  const sortWrap=el(controls,'div',null,'release-sorts');
+  const listWrap=el(content,'div',null,'release-list');
+  const sorts=[['new','Новые'],['views','Просмотры'],['er','Лучший ER']];
+  const sortBtns=sorts.map(([id,label])=>button(sortWrap,label,()=>{releaseSort=id;draw()},releaseSort===id));
+  const crossBtn=button(controls,'Только 2+ площадки',()=>{releaseOnlyCross=!releaseOnlyCross;draw()},releaseOnlyCross);
+  function draw(){
+    sortBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(sorts[i][0]===releaseSort)));
+    crossBtn.setAttribute('aria-pressed',String(releaseOnlyCross));
+    listWrap.replaceChildren();
+    let list=releaseOnlyCross?all.filter(r=>r.count>=2):[...all];
+    if(releaseSort==='views')list.sort((a,b)=>b.totalViews-a.totalViews);
+    else if(releaseSort==='er')list.sort((a,b)=>(b.er??-1)-(a.er??-1)||b.totalViews-a.totalViews);
+    else list.sort((a,b)=>(b.pub||0)-(a.pub||0)||b.totalViews-a.totalViews);
+    if(!list.length){
+      el(listWrap,'p','Пока нет выпусков, найденных сразу на 2 и более площадках. Попробуй отключить фильтр.','caption');
+      return;
+    }
+    moreList(listWrap,list,12,(root,rel)=>{
+      const card=el(root,'article',null,'release-card');
+      const head=el(card,'div',null,'release-head');
+      cover(head,rel.coverEntry.post,rel.coverEntry.platform);
+      const copy=el(head,'div',null,'release-copy');
+      el(copy,'h3',readable(rel.title));
+      const meta=el(copy,'div',null,'release-meta');
+      if(rel.pub)el(meta,'span',stamp(rel.pub)+' МСК','caption');
+      el(meta,'span',rel.count+' / 5 площадок','release-pill');
+      if(rel.er!=null)el(meta,'span','ER '+format(rel.er)+'%','release-pill er');
+      const sum=el(head,'div',null,'release-total');
+      el(sum,'strong',format(rel.totalViews));
+      el(sum,'small','просмотров');
+      const rowsWrap=el(card,'div',null,'release-platforms');
+      rel.items.forEach((item,idx)=>{
+        const row=el(rowsWrap,'div',null,'release-plat-row'+(idx===0&&rel.count>1&&item.views>0?' is-leader':''));
+        const name=el(row,'div',null,'release-plat-name');
+        const icon=el(name,'img');icon.src=item.platform+'.svg';icon.alt='';
+        const label=labels[item.platform]||item.platform;
+        if(item.post.url&&/^https:\/\//.test(item.post.url)){
+          const a=el(name,'a',label);
+          a.href=item.post.url;a.target='_blank';a.rel='noopener noreferrer';
+        }else el(name,'span',label);
+        if(idx===0&&rel.count>1&&item.views>0)el(name,'b','Лидер','leader-badge');
+        const bar=el(row,'progress');
+        bar.max=rel.maxViews;bar.value=item.views;
+        bar.setAttribute('aria-label',label+' просмотры');
+        el(row,'strong',format(item.views));
+      });
+    });
+  }
+  draw();
+}

@@ -207,8 +207,28 @@ $('exit').onclick = () => {
   closeSession();
 };
 const deviceKey='revaro.owner.refresh.v1';
+const cacheKey='revaro.owner.snapshot.v1';
+const CACHE_TTL=7*86400000;
+let showingCache=false,cacheSavedAt=0;
 function savedRefresh(){try{return localStorage.getItem(deviceKey)}catch{return null}}
-function forgetDevice(){try{localStorage.removeItem(deviceKey)}catch{}}
+function clearSnapshotCache(){showingCache=false;cacheSavedAt=0;try{localStorage.removeItem(cacheKey)}catch{}}
+function readSnapshotCache(){
+  try{
+    const raw=localStorage.getItem(cacheKey);
+    if(!raw)return null;
+    const parsed=JSON.parse(raw);
+    if(parsed?.v!==1||!parsed.channels?.cars||!parsed.channels?.ai||!Number.isFinite(parsed.savedAt))return null;
+    if(Date.now()-parsed.savedAt>CACHE_TTL)return null;
+    return parsed;
+  }catch{return null}
+}
+function writeSnapshotCache(channelsObj){
+  if(!savedRefresh()||!channelsObj?.cars||!channelsObj?.ai)return;
+  try{
+    localStorage.setItem(cacheKey,JSON.stringify({v:1,savedAt:Date.now(),channels:channelsObj}));
+  }catch{}
+}
+function forgetDevice(){try{localStorage.removeItem(deviceKey)}catch{};clearSnapshotCache()}
 function rememberDevice(value){
   if(!value)throw Error('Не удалось запомнить вход.');
   localStorage.setItem(deviceKey,value);
@@ -347,6 +367,9 @@ async function refresh(background=false) {
     cars:{...cars,metricsSource:useDb?'supabase':'legacy',hourly:sbHourly,updated:carsUpdated,cloudSamples:cloudSamplesFor(carsOwn,snapshot.cloudSamples?.cars),limits:effLimits?.cars,telegramOfficial,cycles:effCycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(carsOwn,effCycles?.cars)},
     ai:{voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,metricsSource:useDb?'supabase':'legacy',cloudSamples:cloudSamplesFor(aiSource,snapshot.cloudSamples?.ai),limits:effLimits?.ai,hourly:sbAiHourly,telegramOfficial,cycles:effCycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:aiUpdated}
   };
+  showingCache=false;cacheSavedAt=0;
+  document.getElementById('cacheBanner')?.remove();
+  writeSnapshotCache(channels);
   data=channels[channel];
   for(const project of Object.keys(channels))restoreScript(project);
   notes.clear();
@@ -364,10 +387,20 @@ async function enter(restoring){
     document.documentElement.classList.add('has-session');
     login.hidden = $('entry').hidden = true;
     $('workspace').hidden = $('exit').hidden = false;
-    $('sync').textContent = '';
     $('reload').disabled = true;
     $('error').textContent = '';
-    showSkeleton();
+    const cached=readSnapshotCache();
+    if(cached){
+      channels=cached.channels;
+      data=channels[channel];
+      showingCache=true;
+      cacheSavedAt=cached.savedAt;
+      render();
+      $('sync').textContent='Из кэша · '+sampleTime(cacheSavedAt)+' МСК · обновляем…';
+    }else{
+      $('sync').textContent = '';
+      showSkeleton();
+    }
   }else{
     submit.disabled = true;
     submit.textContent = 'Входим…';
@@ -404,8 +437,19 @@ async function enter(restoring){
       document.documentElement.classList.add('has-session');
       login.hidden = $('entry').hidden = true;
       $('workspace').hidden = $('exit').hidden = false;
-      $('sync').textContent = 'Нет связи';
       $('reload').disabled = false;
+      if(showingCache && data){
+        $('sync').textContent='Нет связи · кэш от '+sampleTime(cacheSavedAt)+' МСК';
+        document.getElementById('cacheBanner')?.remove();
+        const banner=document.createElement('div');
+        banner.id='cacheBanner';
+        banner.className='cache-banner';
+        el(banner,'span','Показаны сохранённые данные. Нет подключения для обновления.');
+        button(banner,'Повторить',()=>enter(true)).className='primary';
+        content.prepend(banner);
+        return;
+      }
+      $('sync').textContent = 'Нет связи';
       content.replaceChildren();
       const box=el(content,'article',null,'reconnect-card');
       el(box,'h2','Не удалось открыть кабинет');
@@ -662,7 +706,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   const unread=activity().filter(e=>e.end.x>readAt).length;
   const sections={
     'Главная':overview,
-    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Сравнение':compare,'Уведомления':notifications},unread),
+    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Ролики':releasesView,'Сравнение':compare,'Уведомления':notifications},unread),
     'Идеи и тренды':()=>subnav(channel==='cars'?
       {'Подборка':recommendations,'Конкуренты':competitors,'Банк тем':topics}:
       {'Подборка':recommendations,'Динамика тем':signals}),

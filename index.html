@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:" />
   <meta name="theme-color" content="#07080a" />
   <title>CELOWWWW — AI-агенты, сайты и моушн 60 FPS</title>
   <link rel="canonical" href="https://celowww.github.io/portfolio/" />
@@ -18,9 +18,27 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "name": "CELOWWWW",
+        "alternateName": "Никита",
+        "url": "https://celowww.github.io/portfolio/",
+        "sameAs": ["https://t.me/celowwww", "https://celowww.github.io/revaro/", "https://celowww.github.io/revaro-ai/"],
+        "jobTitle": "AI-агенты, веб-разработка и моушн 60 FPS"
+      },
+      {
+        "@type": "WebSite",
+        "name": "CELOWWWW — AI-агенты, сайты и моушн 60 FPS",
+        "url": "https://celowww.github.io/portfolio/"
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./fonts.css?v=1" />
   <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
@@ -258,11 +276,11 @@
         <div class="project-links">
           <a href="https://celowww.github.io/revaro/">
             <strong>REVARO Cars</strong>
-            <span data-i18n="flagship.cars">База цен на автомобили в России, сравнение моделей и расчёт расходов</span>
+            <span data-i18n="flagship.cars">23 модели, 38 поколений, 76 модификаций, подбор по платежу и калькулятор</span>
           </a>
           <a href="https://celowww.github.io/revaro-ai/">
             <strong>REVARO AI</strong>
-            <span data-i18n="flagship.ai">Разработка с ИИ, генерация видео и библиотека промптов</span>
+            <span data-i18n="flagship.ai">6 промптов с конструктором полей, живые кейсы и автоматизация</span>
           </a>
         </div>
 
@@ -805,6 +823,6 @@
     </div>
   </aside>
 
-  <script src="./app.js?v=9" defer></script>
+  <script src="./app.js?v=10" defer></script>
 </body>
 </html>
