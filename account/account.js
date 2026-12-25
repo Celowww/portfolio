@@ -706,7 +706,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   const unread=activity().filter(e=>e.end.x>readAt).length;
   const sections={
     'Главная':overview,
-    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Ролики':releasesView,'Сравнение':compare,'Уведомления':notifications},unread),
+    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Ролики':releasesView,'Итоги недели':weeklyView,'Сайты':sitesView,'Сравнение':compare,'Уведомления':notifications},unread),
     'Идеи и тренды':()=>subnav(channel==='cars'?
       {'Подборка':recommendations,'Конкуренты':competitors,'Банк тем':topics}:
       {'Подборка':recommendations,'Динамика тем':signals}),
