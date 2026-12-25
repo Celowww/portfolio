@@ -94,7 +94,8 @@ function stats(parent, values) {
 async function request(path, method='GET', body, retried=false) {
   const headers = {apikey, 'Content-Type':'application/json'};
   if (token) headers.Authorization = 'Bearer '+token;
-  if (path.startsWith('rest/') && body) headers.Prefer = 'resolution=merge-duplicates,return=minimal';
+  const isWrite = path.startsWith('rest/') && !path.startsWith('rest/v1/rpc/') && body;
+  if (isWrite) headers.Prefer = 'resolution=merge-duplicates,return=minimal';
   const epoch=generation;
   const response = await fetch(base+path, {
     method, headers, body:JSON.stringify(body), cache:'no-store', credentials:'omit', redirect:'error',
@@ -118,7 +119,7 @@ async function request(path, method='GET', body, retried=false) {
     }
     throw Error(response.status===429 ? 'Слишком много попыток. Попробуй позже.' : 'Проверь данные для входа и подключение.');
   }
-  if (response.status===204 || path.startsWith('rest/') && body) return null;
+  if (response.status===204 || isWrite) return null;
   return response.json();
 }
 let sheetEscHandler;
@@ -303,24 +304,48 @@ function platforms(source,cycles){
   }
   return own;
 }
+function overlayMetrics(legacy, live){
+  const merged={};
+  for(const key of Object.keys(labels)){
+    const row=live?.[key];
+    if(!row||typeof row!=='object')continue;
+    const oldItems=new Map(rows(legacy?.[key]?.items).map(p=>[String(p.id),p]));
+    merged[key]={...row,items:rows(row.items).map(p=>{
+      const old=oldItems.get(String(p.id));
+      return {...p,cover:p.cover||old?.cover||null,localPreview:old?.localPreview||p.localPreview,previewAt:old?.previewAt||p.previewAt,insightSamples:old?.insightSamples};
+    })};
+  }
+  return merged;
+}
 async function refresh(background=false) {
   const current = token,revision=generation;
-  const [snapshot, feedback] = await Promise.all([
+  const [snapshot, feedback, dbMetrics] = await Promise.all([
     request('storage/v1/object/authenticated/revaro-owner/dashboard.json'),
-    request('rest/v1/revaro_feedback?select=item,note&item=not.like.job:*&order=updated.desc&limit=1000')
+    request('rest/v1/revaro_feedback?select=item,note&item=not.like.job:*&order=updated.desc&limit=1000'),
+    request('rest/v1/rpc/revaro_metrics_snapshot','POST',{p_days:14}).catch(()=>null)
   ]);
   if (!current || token!==current||revision!==generation) return;
   if(Date.now()>=expiresAt)return closeSession();
   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Не удалось прочитать данные.');
   if(background&&!canPollMetrics())return;
   const {aiOwn,cloudStudio,battle,tokenHealth,cycles,lastManual,metricLimits,macLedger,aiHourly,telegramOfficial,...cars}=snapshot;
-  if(background && data.resourceUsage?.at===snapshot.resourceUsage?.at && !metricsAged() && data.updated===(channel==='cars'?cars.updated:Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1))
-      && JSON.stringify(data.cycles)===JSON.stringify(cycles?.[channel]) && data.lastManual===lastManual
+  const useDb=Boolean(dbMetrics && dbMetrics.source==='supabase' && Object.keys(dbMetrics.own||{}).length);
+  const carsOwn=useDb?overlayMetrics(cars.own,dbMetrics.own):cars.own;
+  const aiSource=useDb?overlayMetrics(aiOwn,dbMetrics.aiOwn):aiOwn;
+  const effCycles=useDb?dbMetrics.cycles:cycles;
+  const effLimits=useDb?dbMetrics.limits:metricLimits;
+  const carsUpdated=useDb?(dbMetrics.updated||cars.updated):cars.updated;
+  const aiUpdated=useDb?(dbMetrics.aiUpdated||Object.values(aiSource||{}).map(p=>p?.at).filter(Boolean).sort().at(-1)):Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1);
+  if(background && data.resourceUsage?.at===snapshot.resourceUsage?.at && !metricsAged() && data.updated===(channel==='cars'?carsUpdated:aiUpdated)
+      && JSON.stringify(data.cycles)===JSON.stringify(effCycles?.[channel]) && data.lastManual===lastManual
       && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
-  const ai=platforms(aiOwn,cycles?.ai);
+  const ai=platforms(aiSource,effCycles?.ai);
+  const cloudSamplesFor=(src,fallback)=>useDb?Object.fromEntries(Object.entries(src||{}).map(([k,v])=>[k,v?.at]).filter(([,v])=>v)):fallback;
+  const sbHourly=useDb?{at:dbMetrics.at,failed:Object.entries(effCycles?.cars||{}).filter(([,v])=>v?.state==='error').map(([k])=>k)}:cars.hourly;
+  const sbAiHourly=useDb?{at:dbMetrics.at,failed:Object.entries(effCycles?.ai||{}).filter(([,v])=>v?.state==='error').map(([k])=>k)}:aiHourly;
   channels={
-    cars:{...cars,cloudSamples:snapshot.cloudSamples?.cars,limits:metricLimits?.cars,telegramOfficial,cycles:cycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(cars.own,cycles?.cars)},
-    ai:{voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,cloudSamples:snapshot.cloudSamples?.ai,limits:metricLimits?.ai,hourly:aiHourly,telegramOfficial,cycles:cycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:Object.values(ai).map(p=>p.at).filter(Boolean).sort().at(-1)}
+    cars:{...cars,metricsSource:useDb?'supabase':'legacy',hourly:sbHourly,updated:carsUpdated,cloudSamples:cloudSamplesFor(carsOwn,snapshot.cloudSamples?.cars),limits:effLimits?.cars,telegramOfficial,cycles:effCycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(carsOwn,effCycles?.cars)},
+    ai:{voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,metricsSource:useDb?'supabase':'legacy',cloudSamples:cloudSamplesFor(aiSource,snapshot.cloudSamples?.ai),limits:effLimits?.ai,hourly:sbAiHourly,telegramOfficial,cycles:effCycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:aiUpdated}
   };
   data=channels[channel];
   for(const project of Object.keys(channels))restoreScript(project);
@@ -517,11 +542,13 @@ function overview() {
   const freshness=el(content,'p','Последний замер · '+when(platform.at),'caption');
   if(data.hourly?.failed?.includes(selected)){
     el(content,'p','Облачный сбор для '+labels[selected]+' не удался. Показан последний доступный замер.','down');
+  }else if(data.metricsSource==='supabase'){
+    freshness.textContent+=' · Supabase (каждые 15 мин)';
   }else if(data.hourly?.at){
     freshness.textContent+=' · Облако '+when(data.hourly.at);
   }
-  if(Date.now()-Date.parse(data.hourly?.at)>3*3600000)
-    el(content,'p','Последний облачный сбор · '+when(data.hourly.at)+'. Проверь расписание GitHub Actions.','down');
+  if(Date.now()-Date.parse(data.metricsSource==='supabase'?data.updated:data.hourly?.at)>3*3600000)
+    el(content,'p',data.metricsSource==='supabase'?'Последний облачный сбор Supabase · '+when(data.updated)+'. Проверь расписание pg_cron.':'Последний облачный сбор · '+when(data.hourly.at)+'. Проверь расписание GitHub Actions.','down');
   if(active==='Аналитика'){
     button(content,'Обсудить показатели с агентом',()=>discussMetrics(platform)).className='chart-link';
     return;

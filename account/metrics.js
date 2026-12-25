@@ -6,6 +6,7 @@ function sampleTime(ms){
   return Number.isFinite(ms)?moscowDay.format(ms)+' · '+moscowClock.format(ms):'Нет замера';
 }
 function nextCycle(now=Date.now()){
+  if(data.metricsSource==='supabase')return (Math.floor(now/900000)+1)*900000;
   const period=1800000,offset=data.hourly?480000:0;
   return (Math.floor((now-offset)/period)+1)*period+offset;
 }
@@ -24,6 +25,7 @@ function subscriberOnly(){
   return !tg?.items.some(p=>Number.isFinite(p.views)&&Date.parse(p.at)===Date.parse(tg.at));
 }
 function intervalFor(key){
+  if(data.metricsSource==='supabase')return 15*(data.limits?.[key]?.factor||1);
   return (data.hourly?30:cadence[key])*(data.limits?.[key]?.factor||1);
 }
 function freshnessState(key,post){
@@ -78,8 +80,15 @@ function drawCycles(){
   const requestButton=button(bottom,'Собрать сейчас',async()=>{
     const epoch=generation,stamp=Math.floor(Date.now()/1000);
     requestButton.disabled=true;
-    message.textContent='Отправляем запрос…';
+    message.textContent=data.metricsSource==='supabase'?'Запускаем сбор в Supabase…':'Отправляем запрос…';
     try{
+      if(data.metricsSource==='supabase'){
+        const res=await request('functions/v1/revaro-collect','POST',{});
+        if(epoch!==generation)return;
+        message.textContent=res?.skipped==='cooldown'?'Недавно уже собирали. Попробуй через пару минут.':'Готово! Обновляем цифры…';
+        await refresh();
+        return;
+      }
       await request('rest/v1/revaro_feedback','POST',{item:'metrics:both',note:String(stamp),updated:new Date().toISOString()});
       if(epoch!==generation)return;
       notes.set('metrics:both',String(stamp));
@@ -92,7 +101,13 @@ function drawCycles(){
   panel.dataset.drawn=String(Date.now());
   function tick(){
     const now=Date.now(),next=nextCycle(now);
-    countdown.textContent=(data.hourly?'Облако · по плану в ':'Mac · общий сбор в ')+moscowClock.format(next)+' МСК · через '+Math.ceil((next-now)/60000)+' мин';
+    const label=data.metricsSource==='supabase'?'Supabase · по плану в ':data.hourly?'Облако · по плану в ':'Mac · общий сбор в ';
+    countdown.textContent=label+moscowClock.format(next)+' МСК · через '+Math.ceil((next-now)/60000)+' мин';
+    if(data.metricsSource==='supabase'){
+      requestButton.disabled=false;
+      message.textContent='Все 5 площадок Авто и AI · без Mac и без VPN';
+      return;
+    }
     const sent=Number(notes.get('metrics:both'))||0;
     const accepted=Number(data.lastManual)||0;
     const pending=sent>accepted && now/1000-sent<900;
@@ -139,7 +154,7 @@ setInterval(async()=>{
 function drawLimits(){
   const head=el(content,'div',null,'limit-head');
   el(head,'h2','Лимиты сбора');
-  el(head,'span',data.hourly?'Резерв · GitHub Actions':'Основной сбор · Mac');
+  el(head,'span',data.metricsSource==='supabase'?'Облако · Supabase (15 мин)':data.hourly?'Резерв · GitHub Actions':'Основной сбор · Mac');
   el(content,'p','Запросы за 24 часа на Mac и в облаке. Полосы показывают расход внутреннего бюджета сборщика.','health-intro');
   const list=el(content,'div',null,'limit-list');
   for(const [key,label] of Object.entries(labels)){
