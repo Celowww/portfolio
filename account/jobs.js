@@ -38,8 +38,24 @@ function jobs(production=false){
   taskSeed=null;
   const choices=ai?{brief:kinds.brief,story:kinds.story}:kinds;
   const form=details(production?(ai?'Подготовить раскадровку':'Создать ролик'):'Новое задание');
-  form.className='new-task';
+  form.className=production?'new-task':'new-task task-sheet';
+  const sheetClose=button(form,'Закрыть',()=>{form.open=false});
+  sheetClose.type='button';
+  sheetClose.className='sheet-close';
+  sheetClose.setAttribute('aria-label','Закрыть форму');
+  const syncSheetState=()=>{
+    const isPhone=matchMedia('(max-width: 767.98px)').matches;
+    document.body.classList.toggle('modal-open',!production&&isPhone&&form.open);
+    document.querySelector('.task-backdrop')?.remove();
+    if(!production&&isPhone&&form.open){
+      const bg=el(document.body,'div',null,'sheet-backdrop task-backdrop');
+      bg.onclick=()=>{form.open=false};
+    }
+  };
+  form.ontoggle=syncSheetState;
+  form.addEventListener('keydown',e=>{if(e.key==='Escape'&&form.open&&!production)form.open=false});
   form.open=production||!!seed;
+  syncSheetState();
   const kind=choose('Что нужно сделать',choices);
   kind.value=seed?.kind||(production?(ai?'story':'board'):'brief');
   if(ai)el(form,'p','Агент работает с текстом для REVARO AI. Автомобильные материалы и монтаж не используются.','caption');
@@ -203,6 +219,10 @@ function jobs(production=false){
     const routes=[{agent,model,effort},...alternatives(agent,model,effort)];
     el(compose,'small','Сейчас отвечает · '+agents[agent]);
     const controls=el(compose,'div',null,'route-controls');
+    const routeFold=el(compose,'details',null,'route-fold');
+    routeFold.open=!matchMedia('(max-width: 767.98px)').matches;
+    el(routeFold,'summary','Модель и аккаунт');
+    routeFold.append(controls);
     const account=el(el(controls,'label','Аккаунт'),'select');
     const select=el(el(controls,'label','Модель и усилие'),'select');
     for(const [id,title] of Object.entries(agents)){
@@ -279,7 +299,10 @@ function jobs(production=false){
   content.append(more);
   more.hidden=true;
   status.className='caption';
-  let refreshed=0,pending,loading=false,previous='',results=data.jobs||{};
+  if(!history.children.length){
+    for(let i=0;i<3;i++)el(history,'div',null,'skeleton-card');
+  }
+  let refreshed=0,pending,loading=false,previous='',results=data.jobs||{},lastPollAt=0,hasActiveJob=false;
   async function submit(){
     if(!model.value||!effort.value){notice.textContent='Выбери модель и усилие.';return}
     const raw=field.value.trim();
@@ -305,8 +328,10 @@ function jobs(production=false){
     finally{send.disabled=false}
   }
   const stageName=s=>/^source-\d+$/.test(s)?'Подбор и проверка · сцена '+s.slice(7):stages[s]||videoStages[s];
-  async function poll(){
+  async function poll(force=true){
     if(!history.isConnected||!token||loading||document.hidden)return;
+    if(!force&&!hasActiveJob&&Date.now()-lastPollAt<45000)return;
+    lastPollAt=Date.now();
     loading=true;
     try{
       const records=await request('rest/v1/revaro_feedback?select=item,note,updated&item=like.job:*&note=neq.&order=updated.desc&limit=100');
@@ -327,6 +352,7 @@ function jobs(production=false){
       if(!history.isConnected)return;
       data.jobs=results;
       const snapshot=JSON.stringify([rows,results,data.models,data.usage?.rows?.map(([id,,v,t])=>[id,v===0&&(!t||t>Date.now())]),Date.now()-data.usage?.at<180000]);
+      hasActiveJob=rows.some(r=>!['done','error'].includes(results[r.item]?.state));
       status.textContent=rows.length?'Проверено '+new Date().toLocaleTimeString('ru-RU')+' · По одному заданию на Mac.':'Заданий пока нет.';
       if(previous===snapshot)return;
       previous=snapshot;
@@ -401,14 +427,15 @@ function jobs(production=false){
               if(state==='error')el(card,'p','Вернись к предыдущей карточке выпуска, чтобы повторить этап.');
               continue;
             }
-            if(state==='done')button(card,'В сценарий',()=>newScript(job.text,result.answer));
-            if(state==='done')button(card,'Скачать текст',()=>{
+            const cardTools=el(card,'div',null,'tools card-actions');
+            if(state==='done')button(cardTools,'В сценарий',()=>newScript(job.text,result.answer));
+            if(state==='done')button(cardTools,'Скачать текст',()=>{
               const a=document.createElement('a');
               a.download='REVARO-'+job.agent+'-'+row.item.slice(4,12)+'.txt';
               a.href=URL.createObjectURL(new Blob([result.answer],{type:'text/plain;charset=utf-8'}));
               a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
             });
-            button(card,'Скопировать в новое задание',()=>{
+            button(cardTools,'Скопировать в новое задание',()=>{
               who.value=job.agent;who.onchange();
               if(data.models?.[job.agent]?.[job.model]?.includes(job.effort)){
                 model.value=job.model;model.onchange();effort.value=job.effort;explain();
@@ -435,6 +462,6 @@ function jobs(production=false){
     }catch{status.textContent='Нет связи. Повторяем запрос автоматически.'}
     finally{loading=false}
   }
-  poll();
-  jobTimer=setInterval(poll,12000);
+  poll(true);
+  jobTimer=setInterval(()=>poll(false),15000);
 }

@@ -13,12 +13,13 @@ function resourceLimits(){
   el(title,'span','Cars и AI');
   el(content,'p','Общие квоты считаются один раз. Данные из отчётов провайдеров не обновляются автоматически.','health-intro');
   let list;
+  const isDesktop=!matchMedia('(max-width: 767.98px)').matches;
   function group(label,open,url){
     const block=el(content,'details',null,'resources');
-    block.open=open;
+    block.open=isDesktop?open:false;
     el(block,'summary',label);
     if(url){
-      const a=el(block,'a','Открыть отчёт сервиса');
+      const a=el(block,'a','Открыть отчёт сервиса','resource-link');
       a.href=url;a.target='_blank';a.rel='noopener noreferrer';
     }
     list=el(block,'div',null,'limit-list');
@@ -67,9 +68,9 @@ function resourceLimits(){
   row('ElevenLabs',voice.used,voice.cap,'симв.',voice.at?'Резерв озвучки · '+sampleTime(voice.at*1000)+' МСК · сброс '+sampleTime(voice.reset*1000)+' МСК':'Ждём проверку подписки с Mac.',Date.now()-voice.at*1000>25200000);
   row('Google Flow',null,null,'','Veo и Nano Banana · остаток кредитов в аккаунте Google.');
   row('Очередь Mac',null,30,'запусков/ч','Оба канала. Задания выполняются по одному.');
-  const links=el(content,'p',null,'health-intro');
+  const links=el(content,'div',null,'resource-links');
   for(const [name,url] of [['ElevenLabs','https://elevenlabs.io/app/subscription'],['Flow','https://flow.google.com/'],['Google Cloud','https://console.cloud.google.com/iam-admin/quotas'],['Meta','https://developers.facebook.com/apps/'],['TikTok','https://developers.tiktok.com/']]){
-    const a=el(links,'a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append('  ');
+    const a=el(links,'a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
   }
   group('Внутренние бюджеты · '+(channel==='ai'?'AI':'Cars'),false);
   for(const [key,label] of Object.entries(labels)){

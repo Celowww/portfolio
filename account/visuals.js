@@ -21,6 +21,34 @@ function glyph(name){
   path.setAttribute('d',paths[name]);svg.append(path);
   return svg;
 }
+function glyphMobile(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linejoin':'round','stroke-linecap':'round','aria-hidden':'true',class:'icon m-icon'}))svg.setAttribute(k,v);
+  const add=(tag,attrs)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n};
+  if(name==='Главная'){
+    add('path',{d:'M3.5 10.6 12 3.4l8.5 7.2M5.7 9.5v9.2a1.8 1.8 0 0 0 1.8 1.8h9a1.8 1.8 0 0 0 1.8-1.8V9.5',class:'m-fill'});
+    add('path',{d:'M9.6 20.5v-5a1.2 1.2 0 0 1 1.2-1.2h2.4a1.2 1.2 0 0 1 1.2 1.2v5'});
+  }else if(name==='Аналитика'){
+    add('rect',{x:'3.8',y:'12',width:'3.9',height:'8',rx:'1.4',class:'m-fill'});
+    add('rect',{x:'10.05',y:'4.5',width:'3.9',height:'15.5',rx:'1.4',class:'m-fill'});
+    add('rect',{x:'16.3',y:'8.5',width:'3.9',height:'11.5',rx:'1.4',class:'m-fill'});
+  }else if(name==='Производство'){
+    add('rect',{x:'3.2',y:'5.5',width:'17.6',height:'13',rx:'3.2',class:'m-fill'});
+    add('path',{d:'M10.1 9.5l5.1 2.5-5.1 2.5z',fill:'currentColor',stroke:'none'});
+  }else if(name==='AI-агенты'){
+    add('path',{d:'M5.4 17.6 4.2 20.8l3.5-1.2a9 9 0 0 0 4.3 1c4.86 0 8.8-3.45 8.8-7.7S16.86 5.2 12 5.2 3.2 8.65 3.2 12.9c0 1.78.73 3.43 2.2 4.7Z',class:'m-fill'});
+    add('path',{d:'M12 8.8l.95 2.4 2.4.95-2.4.95L12 15.5l-.95-2.4-2.4-.95 2.4-.95Z',fill:'currentColor',stroke:'none'});
+  }else if(name==='Ещё'){
+    for(const cx of [5.8,12,18.2])add('circle',{cx,cy:'12',r:'2',fill:'currentColor',stroke:'none'});
+  }else if(name==='Идеи и тренды'){
+    add('path',{d:'M9.2 17.6h5.6M10.2 20.6h3.6M8.5 14.3C6.8 13.1 5.8 11.2 5.8 9a6.2 6.2 0 1 1 12.4 0c0 2.2-1 4.1-2.7 5.3-.5.35-.9.9-.95 1.5h-5.1c-.05-.6-.45-1.15-.95-1.5Z',class:'m-fill'});
+  }else if(name==='API и токены'){
+    add('path',{d:'M7.8 10.2V7.8a4.2 4.2 0 0 1 8.4 0v2.4'});
+    add('rect',{x:'4.8',y:'10.2',width:'14.4',height:'10.2',rx:'2.6',class:'m-fill'});
+    add('path',{d:'M12 14.2v2.4'});
+  }
+  return svg;
+}
 function spark(card,pts){
   if(pts.length<2)return;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');

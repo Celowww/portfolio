@@ -321,3 +321,279 @@ button:disabled{opacity:.55;cursor:default}
 .resources .limit-list>p{padding:12px 16px}
 .resources .limit-row>*{min-width:0}
 .resources .limit-row>span{margin:0}
+
+/* Mobile-only defaults (hidden/neutral on tablet & desktop >= 768px) */
+#tabs .m-icon,#tabs .m-more,.m-icon,.m-more,.sheet-close,.sheet-backdrop,.more-sheet{display:none}
+.route-fold{border:0;background:none;padding:0;margin:0}
+.route-fold>summary{display:none}
+.resource-links{color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0}
+.resource-links a{margin-right:12px}
+.card-actions{gap:6px;margin-top:10px}
+.card-actions button+button{margin:0}
+.skeleton-card{height:82px;border:1px solid var(--line);border-radius:16px;margin:12px 0;background:linear-gradient(110deg,#18191e 25%,#24262e 50%,#18191e 75%);background-size:200% 100%;animation:sk-shimmer 1.3s ease-in-out infinite}
+.skeleton-title{height:42px;width:min(240px,62%);margin:0 0 18px;border-radius:12px}
+.skeleton-banner{height:92px;border-radius:18px}
+.reconnect-card{max-width:440px;margin:24px auto;text-align:center}
+.reconnect-card h2{margin-top:0}
+.reconnect-card .primary{margin-top:16px}
+html.has-session #entry{display:none!important}
+html.has-session #workspace[hidden]{display:grid!important}
+html.has-session #workspace:has(#tabs:empty){display:block!important;max-width:960px;margin-inline:auto}
+@media(max-width:1150px){html.has-session #workspace[hidden]{display:block!important}}
+#tabs:empty{display:none!important}
+@keyframes sk-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skeleton-card{animation:none}}
+
+/* Apple-inspired mobile UI strictly below 768px */
+@media(max-width:767.98px){
+  html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.sheet-open,body.modal-open{overflow:hidden}
+  main{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+
+  /* Single clean focus ring on login fields & >=44px brand link */
+  #login input:focus,#login input:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
+  header .brand{min-height:44px;display:inline-flex;align-items:center}
+
+  /* Lightweight mobile car hero background + stronger left scrim for readability */
+  [data-channel=cars] .profile-banner{--art:url('m5-solo-mobile.webp')}
+  .profile-banner::after{background:linear-gradient(90deg,#101117 18%,#101117f0 48%,#10111740 88%),linear-gradient(115deg,transparent 55%,color-mix(in srgb,var(--network) 28%,transparent))}
+
+  /* Floating Apple frosted-glass tab bar: 5 crisp icon-only buttons */
+  #tabs{
+    position:fixed;
+    inset:auto max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
+    padding:6px;
+    margin:0;
+    border-radius:30px;
+    background:rgba(19,20,26,.76);
+    backdrop-filter:blur(28px) saturate(185%);
+    -webkit-backdrop-filter:blur(28px) saturate(185%);
+    border:1px solid rgba(255,255,255,.15);
+    box-shadow:0 16px 42px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.10);
+    mask-image:none;
+    overflow:visible;
+    z-index:20;
+    transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .2s;
+  }
+  body.modal-open #tabs{transform:translateY(140%);opacity:0;pointer-events:none}
+  #tabs .d-icon,#tabs .wide-label,#tabs .short-label,#tabs button[data-secondary=true]{display:none}
+  #tabs .m-icon,#tabs .m-more{display:grid}
+  #tabs button,#tabs button:last-child{
+    position:relative;
+    display:grid;
+    place-items:center;
+    min-height:54px;
+    min-width:0;
+    padding:0;
+    margin:0;
+    border:0;
+    border-radius:24px;
+    background:transparent;
+    color:rgba(235,238,247,.62);
+    transition:transform .16s cubic-bezier(.22,1,.36,1),background .2s,color .2s;
+  }
+  #tabs button:active:not(:disabled){transform:scale(.90);scale:1}
+  #tabs button[aria-pressed=true]{
+    color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 18%,rgba(255,255,255,.04));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
+  }
+  #tabs .m-icon{width:24px;height:24px;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+  #tabs .m-fill{fill:transparent;transition:fill .2s}
+  #tabs button[aria-pressed=true] .m-icon{stroke-width:2.1;transform:translateY(-.5px)}
+  #tabs button[aria-pressed=true] .m-fill{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+  #tabs button .unread{
+    position:absolute;
+    top:7px;
+    left:calc(50% + 5px);
+    min-width:18px;
+    height:18px;
+    padding:0 5px;
+    margin:0;
+    border-radius:999px;
+    background:#ff453a;
+    color:#fff;
+    font:700 10px/1 system-ui;
+    box-shadow:0 0 0 2px #14151b;
+    max-width:none;
+  }
+
+  /* Frosted bottom sheet for "Ещё" */
+  .sheet-backdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.52);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    z-index:35;
+    animation:sheet-fade .2s ease-out;
+  }
+  .more-sheet{
+    display:block;
+    position:fixed;
+    inset:auto 10px max(10px,env(safe-area-inset-bottom)) 10px;
+    z-index:40;
+    padding:10px 14px 16px;
+    border-radius:28px;
+    background:rgba(24,25,31,.92);
+    backdrop-filter:blur(32px) saturate(180%);
+    -webkit-backdrop-filter:blur(32px) saturate(180%);
+    border:1px solid rgba(255,255,255,.15);
+    box-shadow:0 24px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08);
+    animation:sheet-up .26s cubic-bezier(.22,1,.36,1);
+  }
+  .sheet-grab{width:38px;height:5px;border-radius:999px;background:rgba(255,255,255,.26);margin:2px auto 12px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+  .sheet-head b{font-size:19px;letter-spacing:-.02em}
+  .sheet-done{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.10);color:var(--accent);font-size:15px;font-weight:600}
+  .sheet-row{
+    width:100%;
+    min-height:64px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 14px;
+    margin:8px 0 0;
+    text-align:left;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.04);
+    color:#f6f7fa;
+  }
+  .sheet-row .m-icon{display:block;width:24px;height:24px;flex:none;color:var(--accent)}
+  .sheet-row[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--accent) 34%,transparent);color:#fff}
+  .sheet-row[aria-pressed=true] .m-fill{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+  .sheet-copy{display:grid;gap:2px;min-width:0}
+  .sheet-copy b{font-size:16px;font-weight:600;line-height:1.25}
+  .sheet-copy small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+  @keyframes sheet-up{from{transform:translateY(28px);opacity:.4}}
+  @keyframes sheet-fade{from{opacity:0}}
+  @media(prefers-reduced-motion:reduce){.more-sheet,.sheet-backdrop,#tabs{animation:none;transition:none}}
+
+  /* Forms strictly 1 column & >=16px */
+  #content .post-filters,#content .job-search{grid-template-columns:1fr;gap:10px}
+  #content .post-filters label{margin:0}
+
+  /* Platforms & Period readability >=12px (no clipped/hidden labels on 360px) */
+  #content .platforms{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:2px}
+  #content .platforms::-webkit-scrollbar{display:none}
+  #content .platforms button{flex:1 0 auto;padding:8px 5px;font-size:12px;white-space:nowrap}
+  #content .platforms span{display:inline}
+  #content .period{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:3px}
+  #content .period::-webkit-scrollbar{display:none}
+  #content .period button{flex:1 0 auto;padding:8px 9px;font-size:12px;white-space:nowrap}
+
+  /* Compact closed nested <details> (remove giant empty bottom gap) */
+  #content details:not([open]):not(.new-task):not(.report-fold):not(.scene):not(.conversation):not(.measure-details):not(.resources):not(.route-fold){padding-block:8px}
+  #content details:not(.new-task):not(.report-fold):not(.scene):not(.conversation):not(.measure-details):not(.resources):not(.route-fold)>summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+  #content details:not(.new-task):not(.report-fold):not(.scene):not(.conversation):not(.measure-details):not(.resources):not(.route-fold)>summary::-webkit-details-marker{display:none}
+  #content details:not(.new-task):not(.report-fold):not(.scene):not(.conversation):not(.measure-details):not(.resources):not(.route-fold)>summary::after{content:'+';margin-left:auto;color:var(--accent);font:20px system-ui}
+  #content details[open]:not(.new-task):not(.report-fold):not(.scene):not(.conversation):not(.measure-details):not(.resources):not(.route-fold)>summary::after{content:'−'}
+  #content .post-list details>summary::after{content:none!important}
+  #content .video-pair details{padding:8px 12px}
+  #content .video-pair details[open]{padding:12px}
+  .more-sheet:focus{outline:none}
+
+  /* All touch links >= 44px height */
+  #content :is(.post-list details>a,.pitches .tools a,.result-row a,.flow-link,.quota-card.api a,article>a,.resources .resource-link,.push-detail a){
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:8px 12px;
+    margin-top:6px;
+    border-radius:12px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.10);
+  }
+  #content .leaders .post-name{display:inline-flex;align-items:center;min-height:44px}
+  #content .pitches .tools{gap:8px}
+  #content .pitches .tools a{margin-top:0}
+
+  /* API & tokens: collapsible report-fold style + pill link chips */
+  #content details.resources{background:#ffffff04;padding:0;border-radius:16px;margin:10px 0}
+  #content details.resources>summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 16px;font-size:15px;list-style:none}
+  #content details.resources>summary::-webkit-details-marker{display:none}
+  #content details.resources>summary::after{content:'+';margin-left:auto;color:var(--accent);font:22px system-ui}
+  #content details.resources[open]>summary::after{content:'−'}
+  #content details.resources .resource-link{margin:0 14px 12px}
+  #content details.resources .limit-list{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+  .resource-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .resource-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;margin:0;border-radius:12px;border:1px solid var(--line);background:#ffffff06;color:var(--accent);font-size:14px;font-weight:550}
+
+  /* Comparison log table -> clean mobile cards */
+  #content .compare-log:first-of-type{display:none}
+  #content .compare-log{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 12px;
+    padding:12px;
+    margin:8px 0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#101217;
+    font-size:14px;
+    text-align:left;
+  }
+  #content .compare-log>*+*{text-align:left}
+  #content .compare-log>span:first-child{grid-column:1/-1;color:var(--muted);font-size:13px}
+  #content .compare-log>span:nth-child(2)::before{content:'Ролик 1: ';color:#92c3ff;font-weight:600}
+  #content .compare-log>span:nth-child(3)::before{content:'Ролик 2: ';color:#c7afff;font-weight:600}
+
+  /* New task form as full-height frosted bottom sheet on phone (only in AI-агенты, not inline Монтаж) */
+  #content .new-task.task-sheet[open]{
+    position:fixed;
+    inset:auto 0 0 0;
+    max-height:92dvh;
+    overflow-y:auto;
+    z-index:40;
+    margin:0;
+    padding:14px 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius:26px 26px 0 0;
+    background:rgba(20,21,26,.96);
+    backdrop-filter:blur(28px);
+    -webkit-backdrop-filter:blur(28px);
+    border-bottom:0;
+    box-shadow:0 -20px 60px rgba(0,0,0,.72);
+    animation:sheet-up .26s cubic-bezier(.22,1,.36,1);
+  }
+  #content .new-task.task-sheet[open]>summary{padding-right:92px;min-height:44px;display:flex;align-items:center}
+  #content .new-task.task-sheet[open] .sheet-close{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    position:absolute;
+    top:12px;
+    right:14px;
+    min-height:44px;
+    padding:0 14px;
+    border:0;
+    border-radius:999px;
+    background:rgba(255,255,255,.10);
+    color:var(--accent);
+    font-size:14px;
+    font-weight:600;
+  }
+
+  /* Compact collapsible route/model controls inside chat reply */
+  #content .route-fold{margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;background:#101217;padding:0 12px}
+  #content .route-fold>summary{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted);list-style:none}
+  #content .route-fold>summary::-webkit-details-marker{display:none}
+  #content .route-fold>summary::after{content:'+';margin-left:auto;color:var(--accent);font:18px system-ui}
+  #content .route-fold[open]>summary::after{content:'−'}
+  #content .route-fold[open]{padding-bottom:12px}
+  #content .route-fold .route-controls{grid-template-columns:1fr}
+  .card-actions{gap:8px;margin-top:12px}
+
+  /* Director timeline breathing room */
+  #content .timeline{margin-left:18px;padding-left:24px}
+  #content .step{left:-39px}
+}
+
+@media(max-width:390px){
+  .profile-banner::after{background:linear-gradient(90deg,#101117 24%,#101117f5 56%,#10111755 92%)}
+  #content .period button{padding:8px 6px}
+}

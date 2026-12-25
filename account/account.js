@@ -54,7 +54,9 @@ let generation=0, expiresAt=0;
 const standalone=window.top===window.self;
 login.hidden=$('entry').hidden=!standalone;
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&token&&Date.now()>=expiresAt-60000)renewSession();
+  if(document.hidden)return;
+  if(token&&Date.now()>=expiresAt-60000)renewSession();
+  else if(!token&&standalone&&savedRefresh()&&!renewing&&!entering)enter(true);
 });
 
 function el(parent, tag, text, cls) {
@@ -89,7 +91,7 @@ function stats(parent, values) {
     el(card,'strong',value==null?'Нет данных':format(value));
   }
 }
-async function request(path, method='GET', body) {
+async function request(path, method='GET', body, retried=false) {
   const headers = {apikey, 'Content-Type':'application/json'};
   if (token) headers.Authorization = 'Bearer '+token;
   if (path.startsWith('rest/') && body) headers.Prefer = 'resolution=merge-duplicates,return=minimal';
@@ -100,15 +102,79 @@ async function request(path, method='GET', body) {
   });
   if (!response.ok) {
     if ([401,403].includes(response.status) && token && epoch===generation){
-      forgetDevice();closeSession();
-      $('error').textContent='Доступ закрыт. Войди снова.';
+      if(!retried && !path.startsWith('auth/') && savedRefresh()){
+        let rotated=null,netErr=false;
+        try{rotated=await rotate(epoch)}catch{if(savedRefresh())netErr=true}
+        if(epoch===generation && rotated){
+          applySession(rotated);
+          return request(path,method,body,true);
+        }
+        if(netErr)throw Error('Не удалось продлить вход. Проверь подключение.');
+      }
+      if(epoch===generation){
+        forgetDevice();closeSession();
+        $('error').textContent='Доступ закрыт. Войди снова.';
+      }
     }
     throw Error(response.status===429 ? 'Слишком много попыток. Попробуй позже.' : 'Проверь данные для входа и подключение.');
   }
   if (response.status===204 || path.startsWith('rest/') && body) return null;
   return response.json();
 }
+let sheetEscHandler;
+function closeSheet(){
+  document.getElementById('moreSheet')?.remove();
+  document.querySelectorAll('.sheet-backdrop').forEach(n=>n.remove());
+  document.body.classList.remove('sheet-open','modal-open');
+  document.querySelector('.m-more')?.setAttribute('aria-expanded','false');
+  if(sheetEscHandler){document.removeEventListener('keydown',sheetEscHandler);sheetEscHandler=null}
+}
+function openMoreSheet(){
+  if(document.getElementById('moreSheet')){closeSheet();return}
+  closeSheet();
+  const backdrop=el(document.body,'div',null,'sheet-backdrop');
+  backdrop.onclick=closeSheet;
+  const sheet=el(document.body,'div',null,'more-sheet');
+  sheet.id='moreSheet';
+  sheet.setAttribute('role','dialog');
+  sheet.setAttribute('aria-modal','true');
+  sheet.setAttribute('aria-label','Другие разделы');
+  sheet.tabIndex=-1;
+  el(sheet,'div',null,'sheet-grab');
+  const head=el(sheet,'div',null,'sheet-head');
+  el(head,'b','Ещё');
+  const close=button(head,'Готово',closeSheet);
+  close.className='sheet-done';
+  const items=[
+    ['Идеи и тренды','Подборка, конкуренты и темы'],
+    ['API и токены','Сбор, лимиты, квоты и доступы']
+  ];
+  for(const [name,desc] of items){
+    const row=button(sheet,null,()=>{closeSheet();navigate(name)},active===name);
+    row.className='sheet-row';
+    row.append(glyphMobile(name));
+    const copy=el(row,'span',null,'sheet-copy');
+    el(copy,'b',name);
+    el(copy,'small',desc);
+  }
+  sheetEscHandler=e=>{if(e.key==='Escape')closeSheet()};
+  document.addEventListener('keydown',sheetEscHandler);
+  document.body.classList.add('sheet-open');
+  document.querySelector('.m-more')?.setAttribute('aria-expanded','true');
+  sheet.focus({preventScroll:true});
+}
+function showSkeleton(){
+  content.replaceChildren();
+  const sk=el(content,'div',null,'skeleton-wrap');
+  sk.setAttribute('aria-busy','true');
+  el(sk,'div',null,'skeleton-card skeleton-title');
+  el(sk,'div',null,'skeleton-card skeleton-banner');
+  el(sk,'div',null,'skeleton-card');
+  el(sk,'div',null,'skeleton-card');
+}
 function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
+  closeSheet();
+  document.body.classList.remove('modal-open');
   clearTimeout(expiry);
   scene?.stop(); scene=null;
   pushView=null;
@@ -120,10 +186,13 @@ function closeSession() { clearInterval(jobTimer); clearInterval(usageTimer); do
   $('sync').textContent = '';
   content.replaceChildren();
   $('workspace').hidden = $('exit').hidden = true;
+  document.documentElement.classList.remove('has-session');
   login.reset();
   generation++;
   login.hidden=$('entry').hidden=!standalone;
-  login.querySelector('button').disabled=false;
+  const submit=login.querySelector('button');
+  submit.disabled=false;
+  submit.textContent='Войти';
   $('reload').disabled=false;
   $('sync').title='';
   $('error').textContent='';
@@ -198,8 +267,9 @@ async function renewSession(){
 window.addEventListener('storage',e=>{
   if(e.key===deviceKey&&!e.newValue){pushQueue=[];closeSession()}
 });
-window.addEventListener('pagehide',closeSession);
-window.addEventListener('pageshow',event=>{if(event.persisted&&standalone&&savedRefresh()&&!token)enter(true)});
+window.addEventListener('pagehide',()=>{if(!savedRefresh())closeSession()});
+window.addEventListener('pageshow',event=>{if(event.persisted&&standalone&&savedRefresh()&&!token&&!entering)enter(true)});
+window.addEventListener('online',()=>{if(standalone&&savedRefresh()&&!token&&!renewing&&!entering)enter(true)});
 $('remember').defaultChecked=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 
 function rows(list){
@@ -259,12 +329,25 @@ async function refresh(background=false) {
   render();
 }
 login.onsubmit=event=>{event.preventDefault();enter(false)};
+let entering=false;
 async function enter(restoring){
   const submit = login.querySelector('button');
-  if(!standalone||token||submit.disabled)return;
+  if(!standalone||token||entering||(!restoring&&submit.disabled))return;
+  entering=true;
   const epoch=++generation;
-  submit.disabled = true;
-  $('error').textContent = 'Проверяем доступ…';
+  if(restoring){
+    document.documentElement.classList.add('has-session');
+    login.hidden = $('entry').hidden = true;
+    $('workspace').hidden = $('exit').hidden = false;
+    $('sync').textContent = '';
+    $('reload').disabled = true;
+    $('error').textContent = '';
+    showSkeleton();
+  }else{
+    submit.disabled = true;
+    submit.textContent = 'Входим…';
+    $('error').textContent = '';
+  }
   try {
     const session = restoring?await rotate(epoch):await request('auth/v1/token?grant_type=password','POST',{
       email:$('email').value.trim(), password:$('password').value
@@ -272,28 +355,51 @@ async function enter(restoring){
     if(epoch!==generation)return;
     applySession(session);
     $('password').value='';
-    $('error').textContent='Загружаем кабинет…';
     await refresh();
     if (!data||epoch!==generation) return;
     if(!restoring){
-      if($('remember').checked)rememberDevice(session.refresh_token);
-      else forgetDevice();
+      if($('remember').checked){
+        rememberDevice(session.refresh_token);
+        document.documentElement.classList.add('has-session');
+      }else{
+        forgetDevice();
+        document.documentElement.classList.remove('has-session');
+      }
     }
     login.hidden = $('entry').hidden = true;
     $('workspace').hidden = $('exit').hidden = false;
+    $('reload').disabled = false;
     animateAI();
     if(pushQueue.length)openPush();
     $('error').textContent = '';
   } catch (error) {
     if(epoch!==generation)return;
+    if(restoring && savedRefresh()){
+      token=null;
+      document.documentElement.classList.add('has-session');
+      login.hidden = $('entry').hidden = true;
+      $('workspace').hidden = $('exit').hidden = false;
+      $('sync').textContent = 'Нет связи';
+      $('reload').disabled = false;
+      content.replaceChildren();
+      const box=el(content,'article',null,'reconnect-card');
+      el(box,'h2','Не удалось открыть кабинет');
+      el(box,'p',error instanceof TypeError ? 'Проверь интернет и попробуй ещё раз.' : error.message);
+      button(box,'Повторить',()=>enter(true)).className='primary';
+      return;
+    }
     closeSession();
     $('error').textContent = error instanceof TypeError ? 'Сервис недоступен. Проверь подключение.' : error.message;
   } finally {
-    if(epoch===generation){$('password').value = '';submit.disabled=false;}
+    entering=false;
+    if(epoch===generation){$('password').value = '';submit.disabled=false;submit.textContent='Войти';}
   }
 };
 $('reload').onclick = async () => {
-  if(!token)return;
+  if(!token){
+    if(standalone&&savedRefresh()&&!entering)return enter(true);
+    return;
+  }
   const epoch=generation;
   $('reload').disabled = true;
   $('sync').textContent='Обновляем данные…';
@@ -502,6 +608,8 @@ function director() {
   }
 }
 function render() { clearInterval(jobTimer); clearInterval(usageTimer); document.onvisibilitychange=null; clearVideos();
+  closeSheet();
+  document.body.classList.remove('modal-open');
   if(!data.own[selected])selected=Object.keys(labels).find(k=>data.own[k])||'youtube';
   const scoped=active==='Главная'||active==='Аналитика';
   const latest=Date.parse(scoped?data.own[selected]?.at:data.updated);
@@ -523,15 +631,24 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
     'AI-агенты':()=>subnav({'Чаты и задания':()=>jobs(false),'Лимиты':usage})
   };
   $('tabs').replaceChildren();
+  const secondary=new Set(['Идеи и тренды','API и токены']);
   for(const name of Object.keys(sections)){
     const tab=button($('tabs'),null,()=>navigate(name),active===name);
-    tab.append(glyph(name));
+    const dIcon=glyph(name);dIcon.classList.add('d-icon');tab.append(dIcon);
+    if(!secondary.has(name))tab.append(glyphMobile(name));
+    else tab.dataset.secondary='true';
     const compact={'Аналитика':'Анализ','Идеи и тренды':'Идеи','Производство':'Студия','API и токены':'API','AI-агенты':'Агенты'};
     tab.setAttribute('aria-label',name);
     el(tab,'span',name,'wide-label');
     el(tab,'span',compact[name]||name,'short-label');
     if(name==='Аналитика'&&unread)el(tab,'b',unread>99?'99+':unread,'unread');
   }
+  const more=button($('tabs'),null,openMoreSheet,secondary.has(active));
+  more.className='m-more';
+  more.setAttribute('aria-label','Ещё разделы');
+  more.setAttribute('aria-haspopup','dialog');
+  more.setAttribute('aria-expanded','false');
+  more.append(glyphMobile('Ещё'));
   content.replaceChildren();
   el(content,'h1',active);
   if(active==='Главная'&&!pushView)lastGraph();

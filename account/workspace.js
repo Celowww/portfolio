@@ -31,7 +31,7 @@ function subnav(entries,unread=0){
   const current=Object.hasOwn(entries,panes[active])?panes[active]:Object.keys(entries)[0];
   for(const name of Object.keys(entries)){
     const tab=button(bar,name,()=>navigate(active,name),current===name);
-    if(name==='Уведомления'&&unread)el(tab,'b',unread,'unread');
+    if(name==='Уведомления'&&unread)el(tab,'b',unread>99?'99+':unread,'unread');
   }
   entries[current]();
 }
