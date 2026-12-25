@@ -52,12 +52,12 @@ function resourceLimits(){
   row('Из кеша',r.cached,5000,'МБ',note,sbOld);
   group('Supabase · остальные квоты',false);
   for(const [label,key,cap,u] of [['База по отчёту','db',500,'МБ'],['Запись логов','logs',1000,'МБ'],['Чтение логов','queries',100,'ГБ'],['Пользователи','users',50000,'в месяц'],['Внешний вход','third',50000,'в месяц'],['Realtime','connections',200,'подключений'],['Сообщения','messages',2000000,'в месяц'],['Функции','functions',500000,'вызовов']])row(label,r[key],cap,u,note,sbOld);
-  group('GitHub · сбор и сайты',true,'https://github.com/settings/billing');
+  group('GitHub · сайты',true,'https://github.com/settings/billing');
   const ghOld=!r.date||Date.now()>=Date.parse(r.githubEnd)||Date.now()-Date.parse(r.date)>86400000;
-  row('Actions',r.actions,12,'USD',report+' · включено до '+dateOf(r.githubEnd)+'. Расход включённого пакета. К оплате эта сумма не предъявлена.',ghOld);
+  row('Actions (архив)',r.actions,12,'USD',data.metricsSource==='supabase'?'Сбор переведён в Supabase. Старые Actions выключены.':report+' · включено до '+dateOf(r.githubEnd)+'. Расход включённого пакета. К оплате эта сумма не предъявлена.',ghOld);
   row('Артефакты',r.artifacts,500,'МБ',report,ghOld);
   row('GitHub Pages',null,100,'ГБ/мес.','Мягкий лимит на сайт. До 10 стандартных сборок в час.');
-  if(r.tokenEnd)el(list,'p','Ключ запуска сбора действует до '+dateOf(r.tokenEnd)+'.',Date.parse(r.tokenEnd)-Date.now()<14*86400000?'down':'health-intro');
+  if(r.tokenEnd&&data.metricsSource!=='supabase')el(list,'p','Ключ запуска сбора действует до '+dateOf(r.tokenEnd)+'.',Date.parse(r.tokenEnd)-Date.now()<14*86400000?'down':'health-intro');
   group('Монтаж · Render и Gemini',false,'https://dashboard.render.com/');
   row('Render Free',null,750,'ч/мес.','Общий бюджет рабочего пространства. Расход и трафик доступны у Render.');
   if(channel==='cars')row('Клипы Cars',null,45,'МБ','На один файл для монтажа на Mac. В ручной загрузке до четырёх клипов.');
