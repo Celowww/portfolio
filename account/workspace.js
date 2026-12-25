@@ -29,8 +29,14 @@ function subnav(entries,unread=0){
   bar.setAttribute('role','group');
   bar.setAttribute('aria-label',active);
   const current=Object.hasOwn(entries,panes[active])?panes[active]:Object.keys(entries)[0];
+  const shortSub={'Уведомления':'События'};
   for(const name of Object.keys(entries)){
-    const tab=button(bar,name,()=>navigate(active,name),current===name);
+    const tab=button(bar,null,()=>navigate(active,name),current===name);
+    tab.setAttribute('aria-label',name);
+    if(shortSub[name]){
+      el(tab,'span',name,'wide-sub');
+      el(tab,'span',shortSub[name],'short-sub');
+    }else el(tab,'span',name);
     if(name==='Уведомления'&&unread)el(tab,'b',unread>99?'99+':unread,'unread');
   }
   entries[current]();

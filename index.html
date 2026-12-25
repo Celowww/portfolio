@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:" />
-  <title>PORTFOLIO</title>
+  <meta name="theme-color" content="#07080a" />
+  <title>CELOWWWW — AI-агенты, сайты и моушн 60 FPS</title>
+  <link rel="canonical" href="https://celowww.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta name="description" content="Портфолио celowwww (@celowwww): AI-агенты и автоматизация, сайты под ключ, Telegram-боты и моушн-продакшн 60 FPS." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://celowww.github.io/portfolio/" />
-  <meta property="og:title" content="PORTFOLIO — CELOWWWW" />
+  <meta property="og:title" content="CELOWWWW — AI-агенты, сайты и моушн 60 FPS" />
   <meta property="og:description" content="AI-агенты и автоматизация, сайты под ключ, Telegram-боты и моушн-продакшн 60 FPS." />
   <meta property="og:image" content="https://celowww.github.io/portfolio/assets/og-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -106,6 +110,7 @@
                   alt="Портрет celowwww"
                   class="portrait-photo"
                   loading="eager"
+                  fetchpriority="high"
                   decoding="async"
                 />
                 <div class="portrait-fade" aria-hidden="true"></div>
@@ -167,7 +172,7 @@
           </div>
           <div class="kpi-divider" aria-hidden="true"></div>
           <div class="kpi-item">
-            <span class="kpi-value">6</span>
+            <span class="kpi-value">7</span>
             <span class="kpi-label" data-i18n="hero.kpi3">Автономных модулей в работе</span>
           </div>
           <div class="kpi-divider" aria-hidden="true"></div>
@@ -477,7 +482,7 @@
 
         <div class="filter-bar" role="tablist" aria-label="Filter systems" data-agent-target="systems-filter">
           <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true" data-i18n="systems.filterAll">
-            Все модули (6)
+            Все модули (7)
           </button>
           <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false" data-i18n="systems.filterAi">
             AI & Автоматизация
@@ -566,6 +571,19 @@
               <span class="chip">HTML / CSS / JS</span>
               <span class="chip">Responsive UI</span>
               <span class="chip">Motion</span>
+            </div>
+          </article>
+
+          <article class="system-card card" data-category="ai" data-agent-target="sys-7">
+            <span class="sys-domain">CLOUD // SUPABASE PWA</span>
+            <h3 class="sys-title" data-i18n="systems.m7Title">Облачный трекинг и PWA-кабинет</h3>
+            <p class="sys-desc" data-i18n="systems.m7Desc">
+              Автосбор метрик 5 площадок каждые 15 минут на Supabase Edge Functions, сжатие истории и закрытый мобильный кабинет с Web Push на iPhone.
+            </p>
+            <div class="sys-tags">
+              <span class="chip">Supabase</span>
+              <span class="chip">Edge Functions</span>
+              <span class="chip">Web Push PWA</span>
             </div>
           </article>
         </div>
@@ -787,6 +805,6 @@
     </div>
   </aside>
 
-  <script src="./app.js?v=8" defer></script>
+  <script src="./app.js?v=9" defer></script>
 </body>
 </html>

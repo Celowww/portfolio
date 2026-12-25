@@ -99,3 +99,130 @@ function drawInsights(){
     'Лучшая медиана просмотров за первые сутки — '+format(slot.median)+'. В этом интервале '+slot.n+' публикаций за 30 дней. Сравниваются интервалы с тремя и более публикациями.');
   if(!grid.childElementCount)el(panel,'p','Пока нет сопоставимых свежих данных. Проверь время обновления площадок.','caption');
 }
+function velocityView(){
+  const now=Date.now();
+  const summarizeChannel=src=>{
+    let viewsGain=0,subsGain=0,hasViews=false,hasSubs=false,freshCount=0;
+    for(const [key,p] of Object.entries(src?.own||{})){
+      const end=Date.parse(p.at);
+      if(!Number.isFinite(end)||now-end>2*dayMs)continue;
+      freshCount++;
+      const dayAgo=end-dayMs,tol=3*3600000;
+      const vNow=nearbySample(p.timeline,end,'views',tol);
+      const vPrev=nearbySample(p.timeline,dayAgo,'views',tol);
+      if(vNow!=null&&vPrev!=null){viewsGain+=vNow-vPrev;hasViews=true}
+      else{
+        for(const post of p.items||[]){
+          if(post.outsidePublicList||!Number.isFinite(post.views))continue;
+          const prev=nearbySample(post.hist||[],dayAgo,'views',tol);
+          if(prev!=null){viewsGain+=post.views-prev;hasViews=true}
+        }
+      }
+      const sNow=nearbySample(p.timeline,end,'subs',tol);
+      const sPrev=nearbySample(p.timeline,dayAgo,'subs',tol);
+      if(sNow!=null&&sPrev!=null){subsGain+=sNow-sPrev;hasSubs=true}
+    }
+    return {viewsGain,subsGain,hasViews,hasSubs,freshCount};
+  };
+
+  // 1. Авто vs AI · 24 часа
+  const cmpHead=el(content,'h2','Авто vs AI · 24 часа');
+  void cmpHead;
+  const cmp=el(content,'div',null,'channel-compare');
+  for(const [key,title] of [['cars','REVARO Авто'],['ai','REVARO AI']]){
+    const s=summarizeChannel(channels?.[key]);
+    const card=button(cmp,null,()=>{if(channel!==key)setChannel(key)},channel===key);
+    card.className='compare-ch-card'+(channel===key?' is-current':'');
+    card.setAttribute('aria-label',title);
+    el(card,'small',title);
+    el(card,'strong',s.hasViews?signed(s.viewsGain):'—',s.hasViews?direction(s.viewsGain):'flat');
+    el(card,'span','просмотров за сутки','caption');
+    const subsLine=el(card,'span',s.hasSubs?'Подписчики: '+signed(s.subsGain):(s.freshCount?'Мало истории за 24 ч':'Нет свежих замеров'),'compare-sub');
+    if(s.hasSubs)subsLine.classList.add(direction(s.subsGain));
+  }
+
+  // 2. Разгон сейчас (просмотры/час)
+  el(content,'h2','Разгон сейчас');
+  const racing=[];
+  for(const [key,p] of Object.entries(data.own||{})){
+    for(const post of p.items||[]){
+      if(post.outsidePublicList||!Number.isFinite(post.views))continue;
+      const pts=(post.hist||[]).filter(h=>Number.isFinite(h.views)&&Number.isFinite(Date.parse(h.t)))
+        .map(h=>({x:Date.parse(h.t),y:h.views})).sort((a,b)=>a.x-b.x);
+      if(pts.length<2)continue;
+      const last=pts.at(-1);
+      // Prefer a 1–6 hour lookback window, fallback to <= 24h
+      let start=[...pts].reverse().find(pt=>last.x-pt.x>=45*60000&&last.x-pt.x<=6*3600000);
+      if(!start)start=[...pts].reverse().find(pt=>last.x-pt.x>=45*60000&&last.x-pt.x<=24*3600000);
+      if(!start)continue;
+      const hours=(last.x-start.x)/3600000;
+      const diff=last.y-start.y;
+      if(diff<=0||hours<=0)continue;
+      const rate=diff/hours;
+      // Optional acceleration vs previous window
+      const prevStart=[...pts].reverse().find(pt=>start.x-pt.x>=45*60000&&start.x-pt.x<=6*3600000);
+      let accel=null;
+      if(prevStart){
+        const prevRate=(start.y-prevStart.y)/((start.x-prevStart.x)/3600000);
+        if(prevRate>0)accel=rate/prevRate;
+      }
+      racing.push({key,post,rate,diff,hours,accel});
+    }
+  }
+  racing.sort((a,b)=>b.rate-a.rate);
+  if(!racing.length){
+    el(content,'p','Нужны минимум два свежих замера с интервалом от 45 минут, чтобы посчитать скорость набора просмотров.','caption');
+  }else{
+    const list=el(content,'div',null,'velocity-list');
+    for(const item of racing.slice(0,5)){
+      const card=el(list,'article',null,'velocity-row');
+      cover(card,item.post,item.key);
+      const copy=el(card,'div',null,'velocity-copy');
+      el(copy,'small',labels[item.key]+' · '+numberText(item.post.views)+' всего');
+      const link=el(copy,/^https:\/\//.test(item.post.url)?'a':'span',readable(item.post.title),'post-name');
+      if(link.tagName==='A'){link.href=item.post.url;link.target='_blank';link.rel='noopener noreferrer'}
+      const meta=el(copy,'div',null,'velocity-meta');
+      const spanHours=item.hours<1.5?'за ~1 ч':'за '+format(Math.round(item.hours*10)/10)+' ч';
+      el(meta,'span',signed(item.diff)+' '+spanHours,'caption');
+      if(item.accel&&item.accel>=1.4)el(meta,'span',format(Math.round(item.accel*10)/10)+'× темп','accel-badge');
+      el(card,'strong','+'+format(Math.round(item.rate))+'/ч','velocity-rate');
+    }
+  }
+
+  // 3. Окна публикации · МСК (за последние 30 дней)
+  el(content,'h2','Окна публикации · МСК');
+  const buckets=[[0,'00–06'],[6,'06–12'],[12,'12–18'],[18,'18–24']].map(([h,label])=>({h,label,values:[]}));
+  for(const p of Object.values(data.own||{})){
+    for(const post of p.items||[]){
+      if(post.outsidePublicList)continue;
+      const pub=Date.parse(post.published_at);
+      if(!Number.isFinite(pub)||pub>now-dayMs||pub<now-30*dayMs)continue;
+      const first=nearbySample(post.hist||[],pub+dayMs,'views',3*3600000);
+      if(!Number.isFinite(first))continue;
+      const hourMsk=new Date(pub+3*3600000).getUTCHours();
+      const idx=Math.min(3,Math.floor(hourMsk/6));
+      buckets[idx].values.push(first);
+    }
+  }
+  const med=arr=>{
+    const s=[...arr].sort((a,b)=>a-b);
+    return (s[Math.floor(s.length/2)]+s[Math.floor((s.length-1)/2)])/2;
+  };
+  const stats=buckets.map(b=>({...b,n:b.values.length,median:b.values.length?med(b.values):0}));
+  const maxMed=Math.max(...stats.map(b=>b.median),1);
+  if(stats.every(b=>b.n<1)){
+    el(content,'p','Накопится после публикаций с замером первых суток за последние 30 дней.','caption');
+  }else{
+    const winCard=el(content,'section',null,'windows-card');
+    for(const b of stats){
+      const row=el(winCard,'div',null,'window-row');
+      el(row,'span',b.label,'window-label');
+      const bar=el(row,'progress');
+      bar.max=maxMed;bar.value=b.median;
+      bar.setAttribute('aria-label',b.label+' МСК');
+      el(row,'b',b.n?format(b.median):'—');
+      el(row,'small',b.n?'n='+b.n:'');
+    }
+    el(winCard,'p','Медиана просмотров за первые 24 часа после выхода (30 дней).','caption');
+  }
+}

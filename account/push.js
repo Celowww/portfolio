@@ -1,12 +1,14 @@
 'use strict';
 const pushKey='BE-vaMvZcDCiDZwMTgan9o-kaYPkUrf7zDtaaXvpQePKsC7mlazOz6CAji3ajOwjz-Xl9OvdcbuBgopXVqCxovc';
 async function pushSettings(){
-  const box=el(content,'article',null,'push-settings');
-  el(box,'h2','Уведомления на iPhone');
+  const standalonePwa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const box=standalonePwa?el(content,'details',null,'report-fold push-settings'):el(content,'article',null,'push-settings');
+  const head=standalonePwa?el(box,'summary','Уведомления на iPhone'):el(box,'h2','Уведомления на iPhone');
+  if(standalonePwa)box.open=true;
   el(box,'p','Авто и AI · скачки просмотров, ошибки сбора и завершение заданий. Тексты заданий остаются в кабинете.');
   const info=el(box,'p',null,'caption');
   info.role='status';
-  if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+  if(!standalonePwa){
     info.textContent='На iPhone с iOS 16.4 или новее открой кабинет в Safari. Нажми «Поделиться», затем «На экран Домой». Запусти REVARO с иконки и вернись сюда.';
     return;
   }
@@ -19,6 +21,8 @@ async function pushSettings(){
   let manager,sub,enabled;
   function show(){
     enabled=!!sub&&JSON.parse(notes.get('push:iphone')||'null')?.endpoint===sub.endpoint;
+    head.textContent=enabled?'Уведомления на iPhone · Включены':'Уведомления на iPhone';
+    box.open=!enabled;
     info.textContent=enabled?'Включены для обоих проектов на этом iPhone.':Notification.permission==='denied'?'Разреши уведомления REVARO в настройках iPhone.':'Подключение заменит предыдущий iPhone.';
     action.textContent=enabled?'Отключить уведомления':'Включить уведомления';
     action.disabled=!enabled&&Notification.permission==='denied';

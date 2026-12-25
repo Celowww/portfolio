@@ -539,7 +539,7 @@ function overview() {
   trends(platform);
   reports();
 
-  const freshness=el(content,'p','Последний замер · '+when(platform.at),'caption');
+  const freshness=el(content,'p','Последний замер · '+when(platform.at),'caption freshness-note');
   if(data.hourly?.failed?.includes(selected)){
     el(content,'p','Облачный сбор для '+labels[selected]+' не удался. Показан последний доступный замер.','down');
   }else if(data.metricsSource==='supabase'){
@@ -554,17 +554,32 @@ function overview() {
     return;
   }
   const heading=el(content,'h2');
-  const query=searchField(content,'Найти публикацию');
-  query.oninput=()=>drawPosts();
-  const filters=el(content,'div',null,'post-filters');
+  const filterFold=el(content,'details',null,'filter-fold');
+  filterFold.open=!matchMedia('(max-width: 767.98px)').matches;
+  const filterSummary=el(filterFold,'summary','Поиск и фильтры');
+  const filterBadge=el(filterSummary,'span',null,'filter-badge');
+  const query=searchField(filterFold,'Найти публикацию');
+  const filters=el(filterFold,'div',null,'post-filters');
+  const periodLabels={'0':'За всё время','1':'За 24 часа','7':'За 7 дней','30':'За 30 дней','90':'За 90 дней'};
+  const orderLabels={new:'Сначала новые',old:'Сначала старые',views:'Больше просмотров',likes:'Больше лайков',comments:'Больше комментариев'};
+  const syncFilterBadge=()=>{
+    const activeFilters=[];
+    if(query.value.trim())activeFilters.push('«'+query.value.trim().slice(0,16)+'»');
+    if(postPeriod!=='0')activeFilters.push(periodLabels[postPeriod]);
+    if(postOrder!=='views')activeFilters.push(orderLabels[postOrder]);
+    filterBadge.textContent=activeFilters.join(' · ');
+    filterBadge.hidden=!activeFilters.length;
+  };
+  query.oninput=()=>{syncFilterBadge();drawPosts()};
   function filter(title,options,value,change){
     const select=el(el(filters,'label',title),'select');
     for(const [id,label] of options)el(select,'option',label).value=id;
     select.value=value;
-    select.onchange=()=>{change(select.value);drawPosts()};
+    select.onchange=()=>{change(select.value);syncFilterBadge();drawPosts()};
   }
-  filter('Дата выхода',[['0','За всё время'],['1','За 24 часа'],['7','За 7 дней'],['30','За 30 дней'],['90','За 90 дней']],postPeriod,v=>postPeriod=v);
-  filter('Сортировка',[['new','Сначала новые'],['old','Сначала старые'],['views','Больше просмотров'],['likes','Больше лайков'],['comments','Больше комментариев']],postOrder,v=>postOrder=v);
+  filter('Дата выхода',Object.entries(periodLabels),postPeriod,v=>postPeriod=v);
+  filter('Сортировка',Object.entries(orderLabels),postOrder,v=>postOrder=v);
+  syncFilterBadge();
   const list=el(content,'div',null,'post-list');
   function drawPosts(){
     const posts=sortedPosts(platform.items).filter(p=>findText(query.value,p.title,p.id));
@@ -583,7 +598,7 @@ function overview() {
       if(change)el(body,'span',change.diff?signed(change.diff)+' за период':'Без изменений',direction(change.diff));
       else el(body,'span','Мало замеров за период','flat');
       const fresh=freshnessState(selected,post);
-      el(body,'span',fresh+' · '+sampleTime(Date.parse(post.at))+' МСК','sample-label'+(fresh==='Обновлено'?'':' late'));
+      if(fresh!=='Обновлено')el(body,'span',fresh+' · '+sampleTime(Date.parse(post.at))+' МСК','sample-label late');
       el(head,'span','⌄','chevron');
       el(box,'p','Дата выхода · '+when(post.published_at),'caption');
       el(box,'p','Замер · '+when(post.at),'caption');
@@ -647,7 +662,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   const unread=activity().filter(e=>e.end.x>readAt).length;
   const sections={
     'Главная':overview,
-    'Аналитика':()=>subnav({'Графики':overview,'Сравнение':compare,'Уведомления':notifications},unread),
+    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Сравнение':compare,'Уведомления':notifications},unread),
     'Идеи и тренды':()=>subnav(channel==='cars'?
       {'Подборка':recommendations,'Конкуренты':competitors,'Банк тем':topics}:
       {'Подборка':recommendations,'Динамика тем':signals}),
@@ -686,7 +701,9 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   }
 }
 
-$('reload').prepend(glyph('reload'));
+$('reload').replaceChildren(glyph('reload'));
+el($('reload'),'span','Обновить','reload-label');
+$('reload').setAttribute('aria-label','Обновить данные');
 
 function animateAI(){
   if(channel!=='ai'||$('workspace').hidden||matchMedia('(prefers-reduced-motion: reduce), (max-width: 700px)').matches)return;
@@ -712,13 +729,12 @@ function showHealth(){
   };
   const names={ok:'В норме',warning:'Внимание',error:'Ошибка',empty:'Нет данных'};
   const now=Date.now()/1000;
-  el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
-  drawCycles();
-  resourceLimits();
-  drawLimits();
-  el(content,'h2','Доступ и продление');
-  const list=el(content,'div',null,'health-list');
-  for(const [key,label] of Object.entries(labels)){
+  const isPhone=matchMedia('(max-width: 767.98px)').matches;
+  const summaryBar=el(content,'div',null,'health-summary');
+  const intro=el(content,'p',(channel==='ai'?'REVARO AI':'REVARO Cars')+' · Проверка и продление выполняются на Mac.','health-intro');
+
+  // Pre-compute token statuses so we know whether to auto-open on mobile
+  const tokenRows=Object.entries(labels).map(([key,label])=>{
     const row=data.health?.[key];
     const valid=row?.last_checked_at>0 && ['ok','warning','error'].includes(row.status);
     const stale=valid && now-row.last_checked_at>3*86400;
@@ -726,27 +742,80 @@ function showHealth(){
     let state=valid?row.status:'empty';
     if(left!==null && left<=0)state='error';
     else if(state==='ok' && (stale || (left!==null && left<14)))state='warning';
-    const line=el(list,'div',null,'health-row');
-    line.id='health-'+key;
-    el(line,'strong',label);
-    el(line,'span',names[state],'health-state '+state);
-    const details=el(line,'div');
-    let term=key==='telegram'?'Бессрочный':row?.auto_refresh?'Автообновление':'Срок неизвестен';
-    if(left!==null)term=left<=0?'Срок истёк':(left<1?'Меньше суток':Math.floor(left)+' дн.')+(key==='tiktok'?' до повторного входа':'');
-    el(details,'span',valid?term:'Ждём проверку на Mac');
-    const latest=Date.parse(data.own[key]?.at);
-    el(details,'div',Number.isFinite(latest)?'Последний замер · '+sampleTime(latest)+' МСК':'Пока нет замеров','health-info');
-    const sample=Date.parse(data.cloudSamples?.[key]);
-    el(details,'div',Number.isFinite(sample)?'Последний замер в облаке · '+sampleTime(sample)+' МСК':'Облачный замер пока не подтверждён','health-info');
-    if(valid){
-      const hint=row.note==='code 190'?
-        (key==='threads'?'Код 190 · перевыпусти в инкогнито, не выходя из второго аккаунта.':'Код 190 · перевыпусти в Meta.'):hints[row.note];
-      const info=[left!==null && row.auto_refresh && left>0?'Автообновление':'',hint,stale?'Данные устарели':'',
-        left!==null && left<14 && key==='tiktok'?'Повтори авторизацию TikTok.':''].filter(Boolean);
-      if(info.length)el(details,'div',info.join(' · '),'health-info');
+    return {key,label,row,valid,stale,left,state};
+  });
+  const tokenIssues=tokenRows.filter(t=>t.state==='warning'||t.state==='error').length;
+  const tokenOk=tokenRows.filter(t=>t.state==='ok').length;
+
+  // Build collapsible wrappers on phone for heavy sections
+  const tokenErrors=tokenRows.some(t=>t.state==='error');
+  const foldSection=(title,alertText,alertCls,shouldOpen,draw)=>{
+    const panel=el(content,'details',null,'report-fold health-fold');
+    panel.open=!isPhone||shouldOpen;
+    const head=el(panel,'summary',title);
+    if(alertText)el(head,'span',alertText,alertCls||'down');
+    const tempNodes=[];
+    const before=content.children.length;
+    draw();
+    while(content.children.length>before)tempNodes.push(content.lastElementChild),content.removeChild(content.lastElementChild);
+    for(const n of tempNodes.reverse())panel.append(n);
+    return panel;
+  };
+
+  // 1. Состояние сбора
+  const cyclesPanel=foldSection('Состояние сбора','','',false,drawCycles);
+  const cycleBad=cyclesPanel.querySelectorAll('.cycle-state.bad').length;
+  const cycleLate=cyclesPanel.querySelectorAll('.cycle-state.late').length;
+  const cycleGood=cyclesPanel.querySelectorAll('.cycle-state.good').length;
+  if(isPhone&&(cycleBad||cycleLate))cyclesPanel.open=true;
+  if(cycleBad)el(cyclesPanel.firstChild,'span','Ошибки · '+cycleBad,'down');
+  else if(cycleLate)el(cyclesPanel.firstChild,'span','Внимание · '+cycleLate,'late-pill');
+
+  // Top 1-line summary pills
+  const sPill=el(summaryBar,'span',cycleBad?'Сбор: ошибки ('+cycleBad+')':cycleLate?'Сбор: '+cycleGood+'/'+Object.keys(labels).length+' ок':'Сбор: '+cycleGood+'/'+Object.keys(labels).length+' ок','health-pill '+(cycleBad?'error':cycleLate?'warning':'ok'));
+  const tPill=el(summaryBar,'span',tokenIssues?'Токены: внимание ('+tokenIssues+')':tokenOk===tokenRows.length?'Токены: '+tokenOk+' ок':'Токены: '+tokenOk+'/'+tokenRows.length,'health-pill '+(tokenErrors?'error':tokenIssues?'warning':tokenOk?'ok':'empty'));
+  sPill.title='Состояние облачного сбора';tPill.title='Доступ и продление';
+  void intro;
+
+  // 2. Доступ и продление
+  foldSection('Доступ и продление',tokenIssues?(tokenErrors?'Ошибки · '+tokenIssues:'Внимание · '+tokenIssues):'',tokenErrors?'down':'late-pill',tokenIssues>0,()=>{
+    const list=el(content,'div',null,'health-list');
+    for(const {key,label,row,valid,stale,left,state} of tokenRows){
+      const line=el(list,'div',null,'health-row');
+      line.id='health-'+key;
+      el(line,'strong',label);
+      el(line,'span',names[state],'health-state '+state);
+      const details=el(line,'div');
+      let term=key==='telegram'?'Бессрочный':row?.auto_refresh?'Автообновление':'Срок неизвестен';
+      if(left!==null)term=left<=0?'Срок истёк':(left<1?'Меньше суток':Math.floor(left)+' дн.')+(key==='tiktok'?' до повторного входа':'');
+      el(details,'span',valid?term:'Ждём проверку на Mac');
+      const latest=Date.parse(data.own[key]?.at);
+      const sample=Date.parse(data.cloudSamples?.[key]);
+      const latestText=Number.isFinite(latest)?sampleTime(latest):'';
+      const sampleText=Number.isFinite(sample)?sampleTime(sample):'';
+      if(latestText&&sampleText&&latestText===sampleText){
+        el(details,'div','Замер · '+latestText+' МСК','health-info');
+      }else{
+        el(details,'div',latestText?'Последний замер · '+latestText+' МСК':'Пока нет замеров','health-info');
+        el(details,'div',sampleText?'В облаке · '+sampleText+' МСК':'Облачный замер пока не подтверждён','health-info');
+      }
+      if(valid){
+        const hint=row.note==='code 190'?
+          (key==='threads'?'Код 190 · перевыпусти в инкогнито, не выходя из второго аккаунта.':'Код 190 · перевыпусти в Meta.'):hints[row.note];
+        const info=[left!==null && row.auto_refresh && left>0?'Автообновление':'',hint,stale?'Данные устарели':'',
+          left!==null && left<14 && key==='tiktok'?'Повтори авторизацию TikTok.':''].filter(Boolean);
+        if(info.length)el(details,'div',info.join(' · '),'health-info');
+      }
+      el(line,'div',valid?'Проверено '+date(row.last_checked_at*1000):'—','health-time');
     }
-    el(line,'div',valid?'Проверено '+date(row.last_checked_at*1000):'—','health-time');
-  }
+  });
+
+  // 3. Лимиты сбора
+  const throttled=Object.values(data.limits||{}).some(r=>r&&r.factor!==undefined&&r.factor!==1);
+  foldSection('Лимиты сбора',throttled?'Замедлено':'','late-pill',throttled,drawLimits);
+
+  // 4. Общие ресурсы (already uses collapsible <details class="resources">)
+  resourceLimits();
 }
 
 // Deferred script: start restoring before images and the pageshow event.

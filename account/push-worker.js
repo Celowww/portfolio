@@ -1,7 +1,47 @@
 'use strict';
 importScripts('./push-store.js?v=1');
+const SHELL_CACHE='revaro-account-shell-v1';
+const STATIC_EXT=/\.(?:css|js|svg|png|jpg|jpeg|webp|webmanifest)$/i;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith('revaro-account-shell-')&&k!==SHELL_CACHE).map(k=>caches.delete(k)));
+  await clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET'||req.headers.has('authorization'))return;
+  const url=new URL(req.url);
+  const scopePath=new URL(self.registration.scope).pathname;
+  if(url.origin!==self.location.origin||!url.pathname.startsWith(scopePath))return;
+  if(req.mode==='navigate'||url.pathname===scopePath||url.pathname.endsWith('.html')){
+    event.respondWith((async()=>{
+      try{
+        const res=await fetch(req);
+        if(res.ok&&res.type==='basic'){
+          const cache=await caches.open(SHELL_CACHE);
+          cache.put(req,res.clone()).catch(()=>{});
+        }
+        return res;
+      }catch(err){
+        const cached=await caches.match(req);
+        if(cached)return cached;
+        throw err;
+      }
+    })());
+    return;
+  }
+  if(!STATIC_EXT.test(url.pathname))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(SHELL_CACHE);
+    const cached=await cache.match(req);
+    const fresh=fetch(req).then(res=>{
+      if(res.ok&&res.type==='basic')cache.put(req,res.clone()).catch(()=>{});
+      return res;
+    }).catch(()=>cached);
+    return cached||fresh;
+  })());
+});
 self.addEventListener('push',event=>{
   let payload;
   try{payload=event.data.json()}catch{}

@@ -126,12 +126,25 @@ function jobs(production=false){
   const notice=el(form,'p');
   notice.setAttribute('role','status');
   el(content,'h2',production?'История производства':'Переписки');
-  const query=searchField(content,'Поиск по чатам');
+  const searchFold=el(content,'details',null,'filter-fold');
+  searchFold.open=!matchMedia('(max-width: 767.98px)').matches;
+  const searchSummary=el(searchFold,'summary','Поиск и статус');
+  const searchBadge=el(searchSummary,'span',null,'filter-badge');
+  const query=searchField(searchFold,'Поиск по чатам');
   query.placeholder='Чат или ответ';
-  const stateFilter=optionsFor(content,'Статус',[['','Все статусы'],['pending','В работе и в очереди'],['input','Нужны клипы'],['done','Готово'],['error','Ошибка']]);
-  const search=el(content,'div',null,'job-search');
+  const stateLabels={'':'Все статусы',pending:'В работе и в очереди',input:'Нужны клипы',done:'Готово',error:'Ошибка'};
+  const stateFilter=optionsFor(searchFold,'Статус',Object.entries(stateLabels));
+  const search=el(searchFold,'div',null,'job-search');
   search.append(query.parentElement,stateFilter.parentElement);
-  query.oninput=stateFilter.onchange=()=>filter(archived);
+  const syncSearchBadge=()=>{
+    const parts=[];
+    if(query.value.trim())parts.push('«'+query.value.trim().slice(0,16)+'»');
+    if(stateFilter.value)parts.push(stateLabels[stateFilter.value]);
+    searchBadge.textContent=parts.join(' · ');
+    searchBadge.hidden=!parts.length;
+  };
+  query.oninput=stateFilter.onchange=()=>{syncSearchBadge();filter(archived)};
+  syncSearchBadge();
   const tabs=el(content,'div',null,'tools');
   const archiveKey='revaro.owner.hiddenThreads.v1'+(ai?'.ai':'');
   let archived=false;
@@ -353,7 +366,7 @@ function jobs(production=false){
       data.jobs=results;
       const snapshot=JSON.stringify([rows,results,data.models,data.usage?.rows?.map(([id,,v,t])=>[id,v===0&&(!t||t>Date.now())]),Date.now()-data.usage?.at<180000]);
       hasActiveJob=rows.some(r=>!['done','error'].includes(results[r.item]?.state));
-      status.textContent=rows.length?'Проверено '+new Date().toLocaleTimeString('ru-RU')+' · По одному заданию на Mac.':'Заданий пока нет.';
+      status.textContent=rows.length?'Обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'Заданий пока нет.';
       if(previous===snapshot)return;
       previous=snapshot;
       if([...history.querySelectorAll('textarea,input')].some(e=>!e.closest('.thread-compose')&&(e.value||e===document.activeElement))){
@@ -401,10 +414,10 @@ function jobs(production=false){
           }
           const legacy=job.agent==='gemini'&&/^gemini-3/.test(job.model||'');
           el(card,'small',(legacy?'Gemini API':agents[job.agent])+' · '+(kinds[job.kind]||videoActions[job.kind]));
-          el(card,'p',job.model?modelName(job.model)+' · '+effortNames[job.effort]:'Параметры модели не записаны','selection');
+          if(job.model)el(card,'p',modelName(job.model)+(job.effort?' · '+effortNames[job.effort]:''),'selection');
           el(card,'h3',job.text);
           const position=records.slice(records.indexOf(row)).filter(r=>!results[r.item]).length;
-          if(state==='queued')el(card,'p','Ожидает Mac. Проверка очереди примерно каждые 30 секунд. Если Mac спит или занят, придётся подождать.');
+          if(state==='queued')el(card,'p','В очереди на Mac (проверка каждые ~30 с).');
           el(card,'b',state==='queued'?'В очереди · № '+position:(result?.cut?.step==='missing'?'Ждём клипы':stageName(state)),state==='done'?'up':state==='error'?'down':'');
           const timeline=el(card,'details',null,'thread-events');
           el(timeline,'summary','Ход работы');

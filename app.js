@@ -6,7 +6,7 @@
      ======================================================================== */
   const TRANSLATIONS = {
     ru: {
-      pageTitle: 'PORTFOLIO',
+      pageTitle: 'CELOWWWW — AI-агенты, сайты и моушн 60 FPS',
       'brand.name': 'CELOWWWW',
       'nav.about': 'О себе',
       'nav.flagship': 'Флагман',
@@ -88,7 +88,7 @@
       'systems.title': 'Реальные рабочие модули',
       'systems.subtitle':
         'Отдельные инструменты и пайплайны, собранные в продакшн. Каждый модуль можно адаптировать под задачу клиента.',
-      'systems.filterAll': 'Все модули (6)',
+      'systems.filterAll': 'Все модули (7)',
       'systems.filterAi': 'AI & Автоматизация',
       'systems.filterMotion': 'Моушн & Медиа',
       'systems.filterWeb': 'Сайты & Боты',
@@ -111,6 +111,9 @@
       'systems.m6Title': 'Сайты и интерактивные интерфейсы',
       'systems.m6Desc':
         'Быстрые адаптивные лендинги, портфолио и внутренние веб-базы с кастомной микро-анимацией, чистой типографикой и поддержкой RU/EN.',
+      'systems.m7Title': 'Облачный трекинг и PWA-кабинет',
+      'systems.m7Desc':
+        'Автосбор метрик 5 площадок каждые 15 минут на Supabase Edge Functions, сжатие истории и закрытый мобильный кабинет с Web Push на iPhone.',
 
       'services.eyebrow': 'ФОРМАТЫ РАБОТЫ',
       'services.title': 'Чем могу помочь',
@@ -158,7 +161,7 @@
       'dock.skip': 'Сразу готово',
     },
     en: {
-      pageTitle: 'PORTFOLIO',
+      pageTitle: 'CELOWWWW — AI Agents, Web & 60 FPS Motion',
       'brand.name': 'CELOWWWW',
       'nav.about': 'About',
       'nav.flagship': 'Flagship',
@@ -240,7 +243,7 @@
       'systems.title': 'Production Modules',
       'systems.subtitle':
         'Standalone tools and pipelines running in production today. Each module can be tailored for a client workflow.',
-      'systems.filterAll': 'All Modules (6)',
+      'systems.filterAll': 'All Modules (7)',
       'systems.filterAi': 'AI & Automation',
       'systems.filterMotion': 'Motion & Media',
       'systems.filterWeb': 'Web & Bots',
@@ -263,6 +266,9 @@
       'systems.m6Title': 'Turnkey Websites & UI',
       'systems.m6Desc':
         'Fast responsive landing pages, portfolios, and web databases with custom micro-animations, sharp typography, and RU/EN support.',
+      'systems.m7Title': 'Cloud Metrics Engine & Owner PWA',
+      'systems.m7Desc':
+        'Automated 15-minute 5-platform analytics on Supabase Edge Functions, history compaction, and a private iPhone PWA dashboard with Web Push alerts.',
 
       'services.eyebrow': 'SERVICES',
       'services.title': 'How I can help',
@@ -376,15 +382,15 @@
       },
     },
     L5: {
-      kicker: 'LAYER 05 // QA & METRICS TRACKING',
-      chips: ['Agent QA', 'Content Map', 'Analytics'],
+      kicker: 'LAYER 05 // SUPABASE CLOUD & OWNER PWA',
+      chips: ['Supabase', 'Edge Functions', 'Web Push PWA', 'QA'],
       ru: {
-        title: 'Самопроверка качества и трекинг метрик',
-        desc: 'Перед публикацией каждый релиз проходит проверку кадров, аудио, контраста и текстов. Все выходы и метрики фиксируются в единой карте контента для роста охватов и досмотров.',
+        title: 'Облачные метрики 24/7 и единый PWA-кабинет',
+        desc: 'Сбор статистики 5 площадок каждые 15 минут через Edge Function и pg_cron в Supabase с ночным сжатием истории, проверкой квот и закрытым мобильным кабинетом для Авто и AI с Web Push-уведомлениями на iPhone.',
       },
       en: {
-        title: 'Automated QA & Performance Tracking',
-        desc: 'Every release goes through frame, audio, contrast, and copy verification before going live. All outputs and metrics sync to a unified content map to guide next iterations.',
+        title: '24/7 Cloud Metrics & Unified Owner PWA',
+        desc: 'Automated 15-minute stats collection across 5 platforms via Supabase Edge Functions and pg_cron, nightly history compaction, quota tracking, and a private iPhone PWA dashboard for Auto & AI with Web Push alerts.',
       },
     },
   };
@@ -513,7 +519,7 @@
     'tel-1': 'registerService("01 // AI", { bots: true, agents: true })',
     'tel-2': 'registerService("02 // WEB", { responsive: true, ruEn: true })',
     'tel-3': 'registerService("03 // MOTION", { engine: "Remotion", fps: 60 })',
-    'hero-kpi': 'hydrateKPI([5, "4K·60", 6, "100%"])',
+    'hero-kpi': 'hydrateKPI([5, "4K·60", 7, "100%"])',
     'about-story': 'compileBio({ flagship: "REVARO", stack: ["AI", "Web", "60fps"] })',
     'principle-1': 'assertPrinciple("01", "Под ключ / Turnkey")',
     'principle-2': 'assertPrinciple("02", "Без лишней воды / Zero Fluff")',
@@ -530,6 +536,7 @@
     'sys-4': 'linkModule("CoverGenerator", { dpi: "2x Retina" })',
     'sys-5': 'linkModule("GPUUpscale", { model: "Real-ESRGAN" })',
     'sys-6': 'linkModule("WebUI", { stack: "HTML/CSS/JS", i18n: true })',
+    'sys-7': 'linkModule("CloudPWA", { db: "Supabase", cron: "15m", push: true })',
     'srv-1': 'exposeService("01 // AI & Bots", { delivery: "turnkey" })',
     'srv-2': 'exposeService("02 // Turnkey Web", { responsive: true })',
     'srv-3': 'exposeService("03 // Motion 60 FPS", { format: "4K" })',
@@ -586,7 +593,7 @@
         'motion-60fps': ['tel-3','flagship-showcase','sys-2','srv-3'],
         'copy-agent': ['hero-manifesto','about-story'],
         'design-token': ['watermark','sys-4'],
-        'revaro-bot': ['tel-1','flagship-platforms','sys-3','contact'],
+        'revaro-bot': ['tel-1','flagship-platforms','sys-3','sys-7','contact'],
         'qa-verifier': ['hero-kpi','flagship-kpis','principle-3'],
         'grid-engine': ['tel-2','principle-1','systems-filter'],
         'shader-ops': ['portrait','sys-5'],
