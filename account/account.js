@@ -356,7 +356,7 @@ async function refresh(background=false) {
   const effLimits=useDb?dbMetrics.limits:metricLimits;
   const carsUpdated=useDb?(dbMetrics.updated||cars.updated):cars.updated;
   const aiUpdated=useDb?(dbMetrics.aiUpdated||Object.values(aiSource||{}).map(p=>p?.at).filter(Boolean).sort().at(-1)):Object.values(aiOwn||{}).map(p=>p?.at).filter(Boolean).sort().at(-1);
-  if(background && data.resourceUsage?.at===snapshot.resourceUsage?.at && !metricsAged() && data.updated===(channel==='cars'?carsUpdated:aiUpdated)
+  if(background && JSON.stringify(data.traffic)===JSON.stringify(snapshot.traffic) && data.resourceUsage?.at===snapshot.resourceUsage?.at && !metricsAged() && data.updated===(channel==='cars'?carsUpdated:aiUpdated)
       && JSON.stringify(data.cycles)===JSON.stringify(effCycles?.[channel]) && data.lastManual===lastManual
       && notes.get('metrics:both')===feedback.find(r=>r.item==='metrics:both')?.note)return;
   const ai=platforms(aiSource,effCycles?.ai);
@@ -365,7 +365,7 @@ async function refresh(background=false) {
   const sbAiHourly=useDb?{at:dbMetrics.at,failed:Object.entries(effCycles?.ai||{}).filter(([,v])=>v?.state==='error').map(([k])=>k)}:aiHourly;
   channels={
     cars:{...cars,metricsSource:useDb?'supabase':'legacy',hourly:sbHourly,updated:carsUpdated,cloudSamples:cloudSamplesFor(carsOwn,snapshot.cloudSamples?.cars),limits:effLimits?.cars,telegramOfficial,cycles:effCycles?.cars,lastManual,health:tokenHealth?.revaro,own:platforms(carsOwn,effCycles?.cars)},
-    ai:{voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,metricsSource:useDb?'supabase':'legacy',cloudSamples:cloudSamplesFor(aiSource,snapshot.cloudSamples?.ai),limits:effLimits?.ai,hourly:sbAiHourly,telegramOfficial,cycles:effCycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:aiUpdated}
+    ai:{traffic:snapshot.traffic,voiceQuota:snapshot.voiceQuota,providerReport:snapshot.providerReport,resourceUsage:snapshot.resourceUsage,metricsSource:useDb?'supabase':'legacy',cloudSamples:cloudSamplesFor(aiSource,snapshot.cloudSamples?.ai),limits:effLimits?.ai,hourly:sbAiHourly,telegramOfficial,cycles:effCycles?.ai,lastManual,health:tokenHealth?.['revaro-ai'],own:ai,models:snapshot.models,usage:snapshot.usage,updated:aiUpdated}
   };
   showingCache=false;cacheSavedAt=0;
   document.getElementById('cacheBanner')?.remove();
@@ -706,7 +706,7 @@ function render() { clearInterval(jobTimer); clearInterval(usageTimer); document
   const unread=activity().filter(e=>e.end.x>readAt).length;
   const sections={
     'Главная':overview,
-    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Ролики':releasesView,'Итоги недели':weeklyView,'Сайты':sitesView,'Сравнение':compare,'Уведомления':notifications},unread),
+    'Аналитика':()=>subnav({'Графики':overview,'Темп':velocityView,'Ролики':releasesView,'Итоги недели':weeklyView,'Переходы':trafficView,'Сайты':sitesView,'Сравнение':compare,'Уведомления':notifications},unread),
     'Идеи и тренды':()=>subnav(channel==='cars'?
       {'Подборка':recommendations,'Конкуренты':competitors,'Банк тем':topics}:
       {'Подборка':recommendations,'Динамика тем':signals}),
