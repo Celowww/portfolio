@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /portfolio/account/
 Disallow: /account/
-Sitemap: https://celowww.github.io/portfolio/sitemap.xml
+Sitemap: https://revaromedia.ru/sitemap.xml

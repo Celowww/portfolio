@@ -244,10 +244,10 @@ function drawStatsCardPng(sum) {
 
   ctx.fillStyle = '#9aa3b2';
   ctx.font = '600 18px ui-monospace, monospace';
-  ctx.fillText(isAi ? 'celowww.github.io/revaro-ai' : 'celowww.github.io/revaro', 64, 632);
+  ctx.fillText(isAi ? 'ai.revaromedia.ru' : 'cars.revaromedia.ru', 64, 632);
   ctx.textAlign = 'right';
   ctx.fillStyle = accent;
-  ctx.fillText('celowww.github.io/portfolio', W - 64, 632);
+  ctx.fillText('revaromedia.ru', W - 64, 632);
 
   canvas.toBlob(blob => {
     if (!blob) return;

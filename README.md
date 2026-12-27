@@ -2,8 +2,8 @@
 
 Персональный сайт-портфолио (`@celowwww`): AI-агенты и автоматизация, веб-интерфейсы под ключ и моушн-продакшн 60 FPS. Внутри этого же репозитория размещён закрытый единый кабинет владельца для проектов REVARO (Авто и AI).
 
-- **Живой сайт:** [celowww.github.io/portfolio](https://celowww.github.io/portfolio/)
-- **Связанные проекты:** [REVARO Cars](https://celowww.github.io/revaro/) · [REVARO AI](https://celowww.github.io/revaro-ai/)
+- **Живой сайт:** [revaromedia.ru](https://revaromedia.ru/)
+- **Связанные проекты:** [REVARO Cars](https://cars.revaromedia.ru/) · [REVARO AI](https://ai.revaromedia.ru/)
 - **Telegram:** [@celowwww](https://t.me/celowwww)
 - **Обновлено:** 25.12.2026
 
