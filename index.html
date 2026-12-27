@@ -1,998 +1,235 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" id="top">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://yzmmgttnmxmwmgezhmwl.supabase.co; img-src 'self' data:" />
-  <meta name="theme-color" content="#07080a" />
-  <title>CELOWWWW — AI-агенты, сайты и моушн 60 FPS</title>
-  <link rel="canonical" href="https://revaromedia.ru/" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <meta name="description" content="Портфолио celowwww (@celowwww): AI-агенты и автоматизация, сайты под ключ, Telegram-боты и моушн-продакшн 60 FPS." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://revaromedia.ru/" />
-  <meta property="og:title" content="CELOWWWW — AI-агенты, сайты и моушн 60 FPS" />
-  <meta property="og:description" content="AI-агенты и автоматизация, сайты под ключ, Telegram-боты и моушн-продакшн 60 FPS." />
-  <meta property="og:image" content="https://revaromedia.ru/assets/og-preview.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "name": "CELOWWWW",
-        "alternateName": "Никита",
-        "url": "https://revaromedia.ru/",
-        "sameAs": ["https://t.me/celowwww", "https://cars.revaromedia.ru/", "https://ai.revaromedia.ru/"],
-        "jobTitle": "AI-агенты, веб-разработка и моушн 60 FPS"
-      },
-      {
-        "@type": "WebSite",
-        "name": "CELOWWWW — AI-агенты, сайты и моушн 60 FPS",
-        "url": "https://revaromedia.ru/"
-      }
-    ]
-  }
-  </script>
-  <link rel="preload" href="./fonts/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="./fonts/manrope-cyrillic-600.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./fonts.css?v=1" />
-  <link rel="stylesheet" href="./brief.css?v=1" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://yzmmgttnmxmwmgezhmwl.supabase.co; img-src 'self'">
+<meta name="theme-color" content="#090909">
+<title>REVARO MEDIA · Портфолио Никиты</title>
+<link rel="canonical" href="https://revaromedia.ru/">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/tab.png">
+<link rel="icon" type="image/svg+xml" href="assets/tab.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/touch.png">
+<meta name="description" content="Я Никита, автор REVARO. Делаю интерактивные сайты, создаю AI‑агентов и монтирую видео. Попробуй гараж REVARO CARS и студию REVARO AI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://revaromedia.ru/">
+<meta property="og:title" content="REVARO MEDIA · Портфолио Никиты">
+<meta property="og:description" content="Интерактивные сайты, автоматизация и моушн. Смотри работы и пробуй проекты в деле.">
+<meta property="og:image" content="https://revaromedia.ru/assets/media.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Никита, автор REVARO">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Person","@id":"https://revaromedia.ru/#author","name":"Никита","alternateName":"CELOWWWW","url":"https://revaromedia.ru/","sameAs":["https://t.me/celowwww","https://github.com/Celowww"]},
+{"@type":"WebSite","name":"REVARO MEDIA","inLanguage":["ru","en"],"url":"https://revaromedia.ru/","author":{"@id":"https://revaromedia.ru/#author"}}
+]}
+</script>
+<link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="brief.css?v=2">
+<script src="track.js?v=1" defer></script>
+<script src="app.js?v=18" defer></script>
+<script src="swarm.js?v=1" defer></script>
+<script src="brief.js?v=2" defer></script>
 </head>
 <body>
-  <!-- Top scroll progress indicator -->
-  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scroll-progress-bar"></div></div>
-
-  <!-- Architectural grid background -->
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-ambient" aria-hidden="true"></div>
-
-  <!-- Top Floating Pill Navbar -->
-  <header class="navbar-wrap">
-    <nav class="navbar" aria-label="Primary Navigation">
-      <a href="#top" class="nav-brand" aria-label="Home">
-        <span class="brand-pulse" aria-hidden="true"></span>
-        <span class="brand-name" data-i18n="brand.name">CELOWWWW</span>
-      </a>
-
-      <ul class="nav-links">
-        <li><a href="#about" data-i18n="nav.about">О себе</a></li>
-        <li><a href="#flagship" data-i18n="nav.flagship">Флагман</a></li>
-        <li><a href="#systems" data-i18n="nav.systems">Системы</a></li>
-        <li><a href="#services" data-i18n="nav.services">Услуги</a></li>
-        <li><a href="#contact" data-i18n="nav.contact">Контакт</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn is-active" data-lang="ru" aria-pressed="true">RU</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="nav-cta" data-i18n="nav.cta">
-          Telegram
-        </a>
-      </div>
-    </nav>
-  </header>
-
-  <main id="top">
-    <!-- HERO SECTION -->
-    <section class="hero section">
-      <div class="container hero-container">
-        <div class="hero-watermark" aria-hidden="true" data-agent-target="watermark">PORTFOLIO</div>
-
-        <div class="hero-grid">
-          <!-- Left Column -->
-          <div class="hero-left">
-            <div class="hero-name-lockup" data-agent-target="hero-name">
-              <span class="hero-script" data-i18n="hero.hello">Привет, я</span>
-              <div class="hero-badge">
-                <h1 class="hero-title" data-i18n="hero.name">CELOWWWW.</h1>
-              </div>
-            </div>
-
-            <div class="hero-role" data-agent-target="hero-role">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span data-i18n="hero.role">AI-АГЕНТЫ И АВТОМАТИЗАЦИЯ // САЙТЫ & МОУШН</span>
-            </div>
-
-            <p class="hero-manifesto" data-i18n="hero.manifesto" data-agent-target="hero-manifesto">
-              Проектирую автономные AI-системы, собираю быстрые сайты под ключ и делаю динамичный моушн-монтаж 60 FPS. Работаю без воды — от идеи и архитектуры до готового продукта.
-            </p>
-
-            <div class="hero-actions" data-agent-target="hero-cta">
-              <a href="#flagship" class="btn btn-primary" data-i18n="hero.btnPrimary">
-                Смотреть флагман
-              </a>
-              <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero.btnSecondary">
-                Написать в Telegram
-              </a>
-            </div>
-          </div>
-
-          <!-- Right Column: Visual Card + Telemetry Stack -->
-          <div class="hero-right">
-            <!-- Editorial Portrait Card -->
-            <div class="portrait-card" data-agent-target="portrait">
-              <div class="portrait-inner">
-                <div class="portrait-grid-lines" aria-hidden="true"></div>
-                <div class="portrait-glow" aria-hidden="true"></div>
-                <div class="portrait-pill">
-                  <span class="status-dot status-dot--dark" aria-hidden="true"></span>
-                  <span data-i18n="hero.portraitStatus">ДОСТУПЕН ДЛЯ ПРОЕКТОВ</span>
-                </div>
-                <img
-                  src="./assets/portrait-studio.webp"
-                  alt="Портрет celowwww"
-                  class="portrait-photo"
-                  width="768"
-                  height="1024"
-                  loading="eager"
-                  fetchpriority="high"
-                  decoding="async"
-                />
-                <div class="portrait-fade" aria-hidden="true"></div>
-                <div class="portrait-caption">
-                  <span class="portrait-id">CELOWWWW // @CELOWWWW</span>
-                  <span class="portrait-note" data-i18n="hero.portraitNote">AI Agents · Web · Motion 60 FPS</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3 Floating Telemetry Cards -->
-            <div class="telemetry-stack">
-              <article class="telemetry-card" data-agent-target="tel-1">
-                <div class="telemetry-head">
-                  <span class="telemetry-code">01 // AI</span>
-                  <span class="telemetry-badge" data-i18n="hero.tel1Badge">Ядро</span>
-                </div>
-                <h2 class="telemetry-title" data-i18n="hero.tel1Title">AI-агенты и автоматизация</h2>
-                <p class="telemetry-desc" data-i18n="hero.tel1Desc">
-                  Пайплайны, Telegram-боты, API-интеграции и автономные рабочие процессы.
-                </p>
-              </article>
-
-              <article class="telemetry-card" data-agent-target="tel-2">
-                <div class="telemetry-head">
-                  <span class="telemetry-code">02 // WEB</span>
-                  <span class="telemetry-badge" data-i18n="hero.tel2Badge">Под ключ</span>
-                </div>
-                <h2 class="telemetry-title" data-i18n="hero.tel2Title">Сайты и интерфейсы</h2>
-                <p class="telemetry-desc" data-i18n="hero.tel2Desc">
-                  Современные лендинги, портфолио и интерактивные веб-сервисы.
-                </p>
-              </article>
-
-              <article class="telemetry-card" data-agent-target="tel-3">
-                <div class="telemetry-head">
-                  <span class="telemetry-code">03 // MOTION</span>
-                  <span class="telemetry-badge">60 FPS</span>
-                </div>
-                <h2 class="telemetry-title" data-i18n="hero.tel3Title">Моушн-монтаж и Reels</h2>
-                <p class="telemetry-desc" data-i18n="hero.tel3Desc">
-                  Кодовый видео-продакшн на Remotion, HUD-графика, звук и 4K-мастера.
-                </p>
-              </article>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom KPI Strip -->
-        <div class="hero-kpi-bar" data-agent-target="hero-kpi">
-          <div class="kpi-item">
-            <span class="kpi-value">5</span>
-            <span class="kpi-label" data-i18n="hero.kpi1">Площадок в автопостинге REVARO</span>
-          </div>
-          <div class="kpi-divider" aria-hidden="true"></div>
-          <div class="kpi-item">
-            <span class="kpi-value">4K · 60</span>
-            <span class="kpi-label" data-i18n="hero.kpi2">FPS кодовый видео-конвейер</span>
-          </div>
-          <div class="kpi-divider" aria-hidden="true"></div>
-          <div class="kpi-item">
-            <span class="kpi-value">8</span>
-            <span class="kpi-label" data-i18n="hero.kpi3">Автономных модулей в работе</span>
-          </div>
-          <div class="kpi-divider" aria-hidden="true"></div>
-          <div class="kpi-item">
-            <span class="kpi-value">100%</span>
-            <span class="kpi-label" data-i18n="hero.kpi4">Реализация под ключ</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT & 3 PRINCIPLES -->
-    <section id="about" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="about.eyebrow">О СЕБЕ И ПОДХОД</span>
-          <h2 class="section-title" data-i18n="about.title">Системы, которые работают вместо рутины.</h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-story card" data-agent-target="about-story">
-            <p class="about-lead" data-i18n="about.lead">
-              Я строю цифровые продукты на стыке ИИ-агентов, веба и видео-продакшна. Главная цель — собирать рабочие системы, которые снимают ручную рутину и сразу выглядят на высоком уровне.
-            </p>
-            <p class="about-body" data-i18n="about.body">
-              Мой главный полигон — собственная медиа-экосистема REVARO, где я связал в единый конвейер поиск и апскейл контента, кодовый монтаж 60 FPS на Remotion, генерацию обложек и автоматическую публикацию через 5 API. Этот же инженерный подход я переношу в сайты, боты и автоматизации под задачи бизнеса.
-            </p>
-            <div class="about-tags">
-              <span class="chip">AI Agents</span>
-              <span class="chip">Python & APIs</span>
-              <span class="chip">Web / UI</span>
-              <span class="chip">Remotion 60 FPS</span>
-              <span class="chip">Telegram Bots</span>
-            </div>
-          </div>
-
-          <div class="principles-list">
-            <article class="principle-card card" data-agent-target="principle-1">
-              <div class="principle-num">01</div>
-              <div class="principle-content">
-                <h3 class="principle-title" data-i18n="about.p1Title">Под ключ</h3>
-                <p class="principle-desc" data-i18n="about.p1Desc">
-                  Беру задачу целиком: от структуры, текстов и дизайна до кода, интеграций и проверки в браузере. Вам не нужно сводить разных подрядчиков.
-                </p>
-              </div>
-            </article>
-
-            <article class="principle-card card" data-agent-target="principle-2">
-              <div class="principle-num">02</div>
-              <div class="principle-content">
-                <h3 class="principle-title" data-i18n="about.p2Title">Без лишней воды</h3>
-                <p class="principle-desc" data-i18n="about.p2Desc">
-                  Прямая коммуникация, прозрачный план перед стартом и честная обратная связь. Если решение можно сделать проще и сильнее — скажу сразу.
-                </p>
-              </div>
-            </article>
-
-            <article class="principle-card card" data-agent-target="principle-3">
-              <div class="principle-num">03</div>
-              <div class="principle-content">
-                <h3 class="principle-title" data-i18n="about.p3Title">Фокус на результат</h3>
-                <p class="principle-desc" data-i18n="about.p3Desc">
-                  Никаких «сайтов ради галочки». Каждый блок, скрипт или ролик собирается под конкретную цель — заявки, охваты или экономию вашего времени.
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FLAGSHIP DEPLOYMENT: REVARO -->
-    <section id="flagship" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="flagship.eyebrow">ФЛАГМАНСКИЙ ПРОЕКТ</span>
-          <h2 class="section-title" data-i18n="flagship.title">REVARO — автономная медиа-экосистема</h2>
-          <p class="section-subtitle" data-i18n="flagship.subtitle">
-            У REVARO два направления. В Cars я собираю базу цен и выпускаю видео об автомобилях. В AI показываю, как разрабатывать приложения с нейросетями и создавать видео от промпта до монтажа.
-          </p>
-        </div>
-
-        <div class="project-links">
-          <a href="https://cars.revaromedia.ru/">
-            <strong>REVARO Cars</strong>
-            <span data-i18n="flagship.cars">28 моделей, 44 поколения, 83 модификации, подбор по платежу и PDF-база</span>
-          </a>
-          <a href="https://ai.revaromedia.ru/">
-            <strong>REVARO AI</strong>
-            <span data-i18n="flagship.ai">Интерактивный конструктор промптов, диплинки, кейсы и 3D-лаборатория</span>
-          </a>
-        </div>
-
-        <div class="flagship-card card">
-          <div class="flagship-top" data-agent-target="flagship-main">
-            <div>
-              <span class="flagship-tag" data-i18n="flagship.badge">LIVE ECOSYSTEM // PRODUCTION</span>
-              <h3 class="flagship-name" data-i18n="flagship.cardTitle">REVARO Cars — 6-слойный конвейер контента и автоматизации</h3>
-              <p class="flagship-desc" data-i18n="flagship.cardDesc">
-                Единая система, в которой ИИ-агенты, Python-скрипты и React/Remotion-студия работают как слаженный продакшн: готовят видео 4K/60 FPS, собирают обложки, обновляют прайс-базу и выкладывают релизы на 5 платформ.
-              </p>
-            </div>
-          </div>
-
-          <!-- Clean Equal-Width 5-Platform Link Strip -->
-          <div class="platform-strip" data-agent-target="flagship-platforms" aria-label="REVARO Platforms">
-            <a href="https://t.me/revarocars" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M21.2 4.6L2.8 11.7c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 10.7-6.7c.5-.3 1-.1.6.2l-8.7 7.8-.3 4.7c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.6c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.4z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">Telegram</span>
-                <span class="platform-handle">@revarocars</span>
-              </span>
-            </a>
-
-            <a href="https://www.youtube.com/@revarocars" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.1V8.9L15.2 12 10 15.1z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">YouTube</span>
-                <span class="platform-handle">@revarocars</span>
-              </span>
-            </a>
-
-            <a href="https://www.instagram.com/revaro.cars/" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.9"/>
-                  <circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.9"/>
-                  <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">Instagram</span>
-                <span class="platform-handle">@revaro.cars</span>
-              </span>
-            </a>
-
-            <a href="https://www.tiktok.com/@revaro.cars" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M16.6 5.8A4.8 4.8 0 0 1 15.3 3h-3v12.2a2.5 2.5 0 1 1-2.5-2.5c.3 0 .5 0 .8.1V9.7a5.5 5.5 0 1 0 4.7 5.5V9.1a7.7 7.7 0 0 0 4.5 1.4V7.5a4.8 4.8 0 0 1-3.2-1.7z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">TikTok</span>
-                <span class="platform-handle">@revaro.cars</span>
-              </span>
-            </a>
-
-            <a href="https://www.threads.com/@revaro.cars" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M15.8 11.4c-.2-2.2-1.5-3.6-3.9-3.6-1.8 0-3.1.8-3.7 2l1.6.9c.4-.7 1.1-1.2 2.1-1.2 1.2 0 1.9.6 2 1.7-.7-.1-1.4-.2-2.2-.2-2.6 0-4.2 1.2-4.2 3.1 0 1.8 1.5 3.1 3.7 3.1 1.7 0 2.9-.7 3.5-1.8.4-.7.6-1.6.7-2.6.9.4 1.5 1.1 1.5 2.1 0 1.9-1.7 3.4-4.7 3.4-3.4 0-5.8-2.3-5.8-6.3 0-4 2.4-6.3 5.9-6.3 2.5 0 4.4 1.1 5.3 3l1.7-.8C18.2 5.4 15.7 4 12.3 4 7.7 4 4.5 7.2 4.5 12s3.2 8 7.7 8c4 0 6.6-2.2 6.6-5.2 0-1.7-.9-3-3-3.4zm-4.2 4.1c-1.1 0-1.9-.5-1.9-1.4 0-.9.8-1.5 2.3-1.5.7 0 1.3.1 1.9.2-.2 1.7-1 2.7-2.3 2.7z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">Threads</span>
-                <span class="platform-handle">@revaro.cars</span>
-              </span>
-            </a>
-          </div>
-
-          <!-- Live Visual Showcase (REVARO Releases with Hover Video & Modal Player) -->
-          <div class="revaro-showcase" data-agent-target="flagship-showcase">
-            <div class="showcase-head">
-              <span class="stack-eyebrow" data-i18n="flagship.showcaseTitle">РЕАЛЬНЫЕ РЕЛИЗЫ REVARO · 4K / 60 FPS</span>
-              <span class="stack-hint" data-i18n="flagship.showcaseHint">Наведите для превью · нажмите для просмотра со звуком</span>
-            </div>
-            <div class="showcase-grid">
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-bmw-manifesto.mp4"
-                data-poster="./assets/revaro-bmw-manifesto.webp"
-                data-title="BMW — Звук громче слов"
-                data-meta="МАНИФЕСТ · 60 FPS"
-              >
-                <img src="./assets/revaro-bmw-manifesto.webp" alt="REVARO — BMW Manifesto 60 FPS" width="720" height="1280" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-bmw-manifesto.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagship.s1Tag">МАНИФЕСТ · 60 FPS</span>
-                  <span class="showcase-name">BMW — Звук громче слов</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-bmw-m5.mp4"
-                data-poster="./assets/revaro-bmw-m5.webp"
-                data-title="BMW M5 G90 · 727 л.с."
-                data-meta="РАЗБОР · REMOTION 4K"
-              >
-                <img src="./assets/revaro-bmw-m5.webp" alt="REVARO — BMW M5 G90 60 FPS" width="720" height="1280" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-bmw-m5.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagship.s2Tag">РАЗБОР · REMOTION 4K</span>
-                  <span class="showcase-name">BMW M5 G90 · 727 л.с.</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-li-l6.mp4"
-                data-poster="./assets/revaro-li-l6.webp"
-                data-title="Li Auto New L6 · РФ"
-                data-meta="РАЗБОР · REMOTION 4K"
-              >
-                <img src="./assets/revaro-li-l6.webp" alt="REVARO — Li Auto L6 60 FPS" width="720" height="1280" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-li-l6.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagship.s3Tag">РАЗБОР · REMOTION 4K</span>
-                  <span class="showcase-name">Li Auto New L6 · РФ</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- 4 KPI Tiles -->
-          <div class="flagship-kpis" data-agent-target="flagship-kpis">
-            <div class="stat-tile">
-              <span class="stat-num">5</span>
-              <span class="stat-label" data-i18n="flagship.kpi1">Площадок в единой воронке</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-num">5 API</span>
-              <span class="stat-label" data-i18n="flagship.kpi2">Автопостинг и аналитика</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-num">60 FPS</span>
-              <span class="stat-label" data-i18n="flagship.kpi3">4K-мастера на Remotion</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-num">6</span>
-              <span class="stat-label" data-i18n="flagship.kpi4">Слоёв архитектуры</span>
-            </div>
-          </div>
-
-          <!-- Interactive 6-Layer Stack Explorer -->
-          <div class="stack-explorer" data-agent-target="flagship-tabs">
-            <div class="stack-header">
-              <span class="stack-eyebrow" data-i18n="flagship.stackEyebrow">АРХИТЕКТУРНЫЙ СТЕК REVARO (L0–L5)</span>
-              <span class="stack-hint" data-i18n="flagship.stackHint">Нажмите на слой, чтобы изучить детали</span>
-            </div>
-
-            <div class="layer-tabs" role="tablist" aria-label="REVARO Architecture Layers">
-              <button type="button" class="layer-tab is-active" role="tab" aria-selected="true" data-layer="L0">
-                <span class="tab-code">L0</span>
-                <span class="tab-name" data-i18n="layers.L0.short">Исходники и апскейл</span>
-              </button>
-              <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="L1">
-                <span class="tab-code">L1</span>
-                <span class="tab-name" data-i18n="layers.L1.short">Сценарий и голос</span>
-              </button>
-              <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="L2">
-                <span class="tab-code">L2</span>
-                <span class="tab-name" data-i18n="layers.L2.short">Моушн-студия</span>
-              </button>
-              <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="L3">
-                <span class="tab-code">L3</span>
-                <span class="tab-name" data-i18n="layers.L3.short">Обложки и карусели</span>
-              </button>
-              <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="L4">
-                <span class="tab-code">L4</span>
-                <span class="tab-name" data-i18n="layers.L4.short">Автопостинг 5 API</span>
-              </button>
-              <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="L5">
-                <span class="tab-code">L5</span>
-                <span class="tab-name" data-i18n="layers.L5.short">Контроль и метрики</span>
-              </button>
-            </div>
-
-            <div class="layer-panel" id="layer-panel" role="tabpanel" aria-live="polite">
-              <div class="layer-panel-head">
-                <span class="layer-kicker" id="layer-kicker">LAYER 00 // MEDIA INGEST & UPSCALE</span>
-                <div class="layer-chips" id="layer-chips"></div>
-              </div>
-              <h4 class="layer-title" id="layer-title">Отбор 4K-исходников и локальный GPU-апскейл</h4>
-              <p class="layer-desc" id="layer-desc"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECOND FLAGSHIP: REVARO AI -->
-        <div class="flagship-card flagship-card--ai card">
-          <div class="flagship-top" data-agent-target="flagship-ai-main">
-            <div>
-              <span class="flagship-tag flagship-tag--ai" data-i18n="flagshipAi.badge">LIVE ECOSYSTEM // REVARO AI</span>
-              <h3 class="flagship-name" data-i18n="flagshipAi.title">REVARO AI — ИИ-инструменты, медиа-продакшн и автоматизация на практике</h3>
-              <p class="flagship-desc" data-i18n="flagshipAi.desc">
-                Второе боевое направление экосистемы: интерактивный сайт с конструктором промптов и диплинками, отдельный Remotion-конвейер с процедурным 3D и UI-анимациями 60 FPS, облачная аналитика 5 площадок каждые 15 минут и AI-ветка закрытого PWA-кабинета.
-              </p>
-            </div>
-          </div>
-
-          <div class="platform-strip platform-strip--4" data-agent-target="flagship-ai-links" aria-label="REVARO AI Links">
-            <a href="https://ai.revaromedia.ru/" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name" data-i18n="flagshipAi.siteLabel">Сайт REVARO AI</span>
-                <span class="platform-handle">revaro-ai</span>
-              </span>
-            </a>
-
-            <a href="https://www.youtube.com/@revaroai" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.1V8.9L15.2 12 10 15.1z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">YouTube</span>
-                <span class="platform-handle">@revaroai</span>
-              </span>
-            </a>
-
-            <a href="https://t.me/revaroai" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M21.2 4.6L2.8 11.7c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 10.7-6.7c.5-.3 1-.1.6.2l-8.7 7.8-.3 4.7c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.6c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.4z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">Telegram</span>
-                <span class="platform-handle">@revaroai</span>
-              </span>
-            </a>
-
-            <a href="https://www.instagram.com/revaro.ai/" target="_blank" rel="noopener noreferrer" class="platform-tile">
-              <span class="platform-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.9"/>
-                  <circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.9"/>
-                  <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="platform-meta">
-                <span class="platform-name">Instagram</span>
-                <span class="platform-handle">@revaro.ai</span>
-              </span>
-            </a>
-          </div>
-
-          <div class="ai-deliverables-grid" data-agent-target="flagship-ai-deliverables">
-            <article class="ai-deliv-card">
-              <span class="ai-deliv-code">01 // WEB STUDIO</span>
-              <h4 data-i18n="flagshipAi.d1Title">Промпт-конструктор и 3D-лаборатория</h4>
-              <p data-i18n="flagshipAi.d1Desc">6 интерактивных шаблонов с живыми полями, диплинками ?prompt= и Canvas-роем агентов. Чистая статика 1,3 МБ без трекеров и сторонних скриптов.</p>
-              <div class="ai-deliv-chips"><span class="chip">Canvas 3D</span><span class="chip">Deep Links</span><span class="chip">Zero-Dep</span></div>
-            </article>
-
-            <article class="ai-deliv-card">
-              <span class="ai-deliv-code">02 // CLOUD & PWA</span>
-              <h4 data-i18n="flagshipAi.d2Title">Облачные метрики 24/7 и AI-кабинет</h4>
-              <p data-i18n="flagshipAi.d2Desc">Supabase Edge Function + pg_cron каждые 15 минут, кросс-площадочная сводка «Ролики», Web Push с гибкими правилами на iPhone и очередь ИИ-заданий.</p>
-              <div class="ai-deliv-chips"><span class="chip">Supabase</span><span class="chip">pg_cron</span><span class="chip">Web Push</span></div>
-            </article>
-
-            <article class="ai-deliv-card">
-              <span class="ai-deliv-code">03 // MOTION 60 FPS</span>
-              <h4 data-i18n="flagshipAi.d3Title">AI-продакшн и изолированный автопостинг</h4>
-              <p data-i18n="flagshipAi.d3Desc">Отдельный Remotion motion-kit (процедурное 3D, UI-анимации, кинетическая типографика) и полностью изолированный профиль публикации.</p>
-              <div class="ai-deliv-chips"><span class="chip">Remotion</span><span class="chip">60 FPS</span><span class="chip">5 API</span></div>
-            </article>
-          </div>
-
-          <div class="revaro-showcase" data-agent-target="flagship-ai-showcase">
-            <div class="showcase-head">
-              <span class="stack-eyebrow" data-i18n="flagshipAi.showcaseTitle">ГОТОВЫЕ РОЛИКИ REVARO AI · 60 FPS</span>
-              <span class="stack-hint" data-i18n="flagship.showcaseHint">Наведите для превью · нажмите для просмотра со звуком</span>
-            </div>
-            <div class="showcase-grid">
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-ai-skydive.mp4"
-                data-poster="./assets/revaro-ai-skydive.webp"
-                data-title="Skydive OpenAI — ИИ управляет Mac"
-                data-meta="РАЗБОР · REVARO AI 60 FPS"
-              >
-                <img src="./assets/revaro-ai-skydive.webp" alt="REVARO AI — Skydive OpenAI" width="540" height="960" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-ai-skydive.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagshipAi.s1Tag">AI-АГЕНТ · 60 FPS</span>
-                  <span class="showcase-name">Skydive OpenAI — ИИ управляет Mac</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-ai-opus.mp4"
-                data-poster="./assets/revaro-ai-opus.webp"
-                data-title="Claude Opus 5.6 — 3D и тест"
-                data-meta="ОБЗОР · REVARO AI 60 FPS"
-              >
-                <img src="./assets/revaro-ai-opus.webp" alt="REVARO AI — Claude Opus 5.6" width="540" height="960" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-ai-opus.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagshipAi.s2Tag">ОБЗОР · 3D &amp; МОУШН</span>
-                  <span class="showcase-name">Claude Opus 5.6 — 3D и тест</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="showcase-item"
-                data-video="./assets/revaro-ai-demo.mp4"
-                data-poster="./assets/revaro-ai-demo.webp"
-                data-title="REVARO AI — Showreel 60 FPS"
-                data-meta="ДЕМО · REMOTION 60 FPS"
-              >
-                <img src="./assets/revaro-ai-demo.webp" alt="REVARO AI — Showreel 60 FPS" width="540" height="960" loading="lazy" decoding="async" />
-                <video class="showcase-preview-video" data-src="./assets/revaro-ai-demo.mp4" muted loop playsinline preload="none"></video>
-                <span class="showcase-play" aria-hidden="true">▶</span>
-                <div class="showcase-overlay">
-                  <span class="showcase-tag" data-i18n="flagshipAi.s3Tag">SHOWREEL · 60 FPS</span>
-                  <span class="showcase-name">REVARO AI — Showreel 60 FPS</span>
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SYSTEMS MATRIX -->
-    <section id="systems" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="systems.eyebrow">МАТРИЦА СИСТЕМ</span>
-          <h2 class="section-title" data-i18n="systems.title">Реальные рабочие модули</h2>
-          <p class="section-subtitle" data-i18n="systems.subtitle">
-            Отдельные инструменты и пайплайны, собранные в продакшн. Каждый модуль можно адаптировать под задачу клиента.
-          </p>
-        </div>
-
-        <div class="filter-bar" role="tablist" aria-label="Filter systems" data-agent-target="systems-filter">
-          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true" data-i18n="systems.filterAll">
-            Все модули (8)
-          </button>
-          <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false" data-i18n="systems.filterAi">
-            AI & Автоматизация
-          </button>
-          <button type="button" class="filter-btn" data-filter="motion" aria-pressed="false" data-i18n="systems.filterMotion">
-            Моушн & Медиа
-          </button>
-          <button type="button" class="filter-btn" data-filter="web" aria-pressed="false" data-i18n="systems.filterWeb">
-            Сайты & Боты
-          </button>
-        </div>
-
-        <div class="systems-grid" id="systems-grid">
-          <article class="system-card card" data-category="ai" data-agent-target="sys-1">
-            <span class="sys-domain">AI // AUTOPOST</span>
-            <h3 class="sys-title" data-i18n="systems.m1Title">Мультиплатформенный автопостер</h3>
-            <p class="sys-desc" data-i18n="systems.m1Desc">
-              Публикация, кросс-постинг и управление контентом через официальные API Telegram, YouTube, Instagram, TikTok и Threads.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Python</span>
-              <span class="chip">5 APIs</span>
-              <span class="chip">Automation</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="motion" data-agent-target="sys-2">
-            <span class="sys-domain">MOTION // 60 FPS</span>
-            <h3 class="sys-title" data-i18n="systems.m2Title">Remotion-студия вертикального видео</h3>
-            <p class="sys-desc" data-i18n="systems.m2Desc">
-              Кодовый монтаж Reels и Shorts в 4K/60 FPS: сплит-скрины, HUD-типографика, саунд-дизайн с авто-дакингом и экспорт под площадки.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Remotion</span>
-              <span class="chip">React / TS</span>
-              <span class="chip">FFmpeg</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="web" data-agent-target="sys-3">
-            <span class="sys-domain">BOT // TELEGRAM</span>
-            <h3 class="sys-title" data-i18n="systems.m3Title">Telegram-бот и прайс-конвейер</h3>
-            <p class="sys-desc" data-i18n="systems.m3Desc">
-              Автоматическая сборка медиа-альбомов, видеопостов и обновление единой таблицы актуальных цен без ручной вёрстки.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Telegram API</span>
-              <span class="chip">Python</span>
-              <span class="chip">CSV · Render</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="motion" data-agent-target="sys-4">
-            <span class="sys-domain">DESIGN // RENDER</span>
-            <h3 class="sys-title" data-i18n="systems.m4Title">Генератор обложек и каруселей</h3>
-            <p class="sys-desc" data-i18n="systems.m4Desc">
-              Программный рендер обложек 2× Retina и каруселей 1080×1350 с контролем безопасных зон, палитр и контраста типографики.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">HTML / CSS</span>
-              <span class="chip">Python</span>
-              <span class="chip">2× Retina</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="ai" data-agent-target="sys-5">
-            <span class="sys-domain">AI // VISION</span>
-            <h3 class="sys-title" data-i18n="systems.m5Title">Локальный GPU-апскейл пайплайн</h3>
-            <p class="sys-desc" data-i18n="systems.m5Desc">
-              Нейросетевое повышение разрешения фото и видеофрагментов через Real-ESRGAN с сохранением естественной фактуры без «пластика».
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Real-ESRGAN</span>
-              <span class="chip">Vulkan GPU</span>
-              <span class="chip">CLI Pipeline</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="web" data-agent-target="sys-6">
-            <span class="sys-domain">WEB // FULL-CYCLE</span>
-            <h3 class="sys-title" data-i18n="systems.m6Title">Сайты и интерактивные интерфейсы</h3>
-            <p class="sys-desc" data-i18n="systems.m6Desc">
-              Быстрые адаптивные лендинги, портфолио и внутренние веб-базы с кастомной микро-анимацией, чистой типографикой и поддержкой RU/EN.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">HTML / CSS / JS</span>
-              <span class="chip">Responsive UI</span>
-              <span class="chip">Motion</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="ai" data-agent-target="sys-7">
-            <span class="sys-domain">CLOUD // SUPABASE PWA</span>
-            <h3 class="sys-title" data-i18n="systems.m7Title">Облачный трекинг и PWA-кабинет</h3>
-            <p class="sys-desc" data-i18n="systems.m7Desc">
-              Автосбор метрик 5 площадок каждые 15 минут на Supabase Edge Functions, сжатие истории и закрытый мобильный кабинет с Web Push на iPhone.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Supabase</span>
-              <span class="chip">Edge Functions</span>
-              <span class="chip">Web Push PWA</span>
-            </div>
-          </article>
-
-          <article class="system-card card" data-category="ai" data-agent-target="sys-8">
-            <span class="sys-domain">AI // PROMPT STUDIO</span>
-            <h3 class="sys-title" data-i18n="systems.m8Title">Конструктор промптов и Canvas-лаборатория</h3>
-            <p class="sys-desc" data-i18n="systems.m8Desc">
-              Интерактивный сайт REVARO AI: шаблоны с живыми полями, прямыми диплинками ?prompt= и процедурной 3D-анимацией роя агентов без единой зависимости.
-            </p>
-            <div class="sys-tags">
-              <span class="chip">Canvas 3D</span>
-              <span class="chip">Deep Links</span>
-              <span class="chip">Zero-Dep</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- SERVICES: HOW I CAN HELP -->
-    <section id="services" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="services.eyebrow">ФОРМАТЫ РАБОТЫ</span>
-          <h2 class="section-title" data-i18n="services.title">Чем могу помочь</h2>
-          <p class="section-subtitle" data-i18n="services.subtitle">
-            Три понятных направления, в которых беру задачу целиком — от структуры до готового запуска.
-          </p>
-        </div>
-
-        <div class="services-grid">
-          <article class="service-card card" data-agent-target="srv-1">
-            <span class="service-code">01 // AI & BOTS</span>
-            <h3 class="service-title" data-i18n="services.s1Title">AI-агенты и Telegram-боты</h3>
-            <p class="service-desc" data-i18n="services.s1Desc">
-              Автоматизация рутинных процессов, боты для заявок и контента, связки через официальные API.
-            </p>
-            <ul class="service-list">
-              <li data-i18n="services.s1Item1">Автопостинг и обработка данных без ручной рутины</li>
-              <li data-i18n="services.s1Item2">Telegram-боты под продажи, каталог или поддержку</li>
-              <li data-i18n="services.s1Item3">Интеграция ИИ-моделей в ваш рабочий процесс</li>
-            </ul>
-            <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу
-            </a>
-          </article>
-
-          <article class="service-card card" data-agent-target="srv-2">
-            <span class="service-code">02 // WEB</span>
-            <h3 class="service-title" data-i18n="services.s2Title">Сайты и портфолио под ключ</h3>
-            <p class="service-desc" data-i18n="services.s2Desc">
-              Быстрые современные сайты с чистой типографикой, интерактивом, адаптивом и поддержкой RU/EN.
-            </p>
-            <ul class="service-list">
-              <li data-i18n="services.s2Item1">Лендинги продуктов, личные бренды и портфолио</li>
-              <li data-i18n="services.s2Item2">Кастомные анимации и аккуратный мобильный вид</li>
-              <li data-i18n="services.s2Item3">Готовый чистый код и помощь с публикацией в сеть</li>
-            </ul>
-            <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу
-            </a>
-          </article>
-
-          <article class="service-card card" data-agent-target="srv-3">
-            <span class="service-code">03 // MOTION 60 FPS</span>
-            <h3 class="service-title" data-i18n="services.s3Title">Моушн-монтаж и Reels 60 FPS</h3>
-            <p class="service-desc" data-i18n="services.s3Desc">
-              Динамичные вертикальные ролики уровня топовых медиа — для Reels, Shorts и TikTok.
-            </p>
-            <ul class="service-list">
-              <li data-i18n="services.s3Item1">Кодовый монтаж 4K / 60 FPS, HUD-графика и титры</li>
-              <li data-i18n="services.s3Item2">Чистый звук, саунд-дизайн и апскейл исходников</li>
-              <li data-i18n="services.s3Item3">Обложки 2× Retina и адаптация под 5 площадок</li>
-            </ul>
-            <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="service-cta" data-i18n="services.cta">
-              Обсудить задачу
-            </a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT & FOOTER -->
-    <section id="contact" class="section contact-section">
-      <div class="container contact-container" data-agent-target="contact">
-        <span class="eyebrow" data-i18n="contact.eyebrow">ПРЯМАЯ СВЯЗЬ</span>
-        <h2 class="contact-title" data-i18n="contact.title">Соберём сильный продукт под вашу задачу.</h2>
-        <p class="contact-subtitle" data-i18n="contact.subtitle">
-          AI-агенты и автоматизация, сайты под ключ или моушн-монтаж. Напишите в Telegram — обсудим задачу коротко и по делу.
-        </p>
-        <p class="contact-steps" data-i18n="contact.steps">
-          1. Короткий бриф в Telegram &nbsp;·&nbsp; 2. План и оценка сроков &nbsp;·&nbsp; 3. Реализация под ключ с проверкой
-        </p>
-
-        <div class="contact-actions">
-          <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M21.5 4.5L2.9 11.7c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 11-6.9c.5-.3 1-.1.6.2l-8.9 8-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.7-1.3z" fill="currentColor"/>
-            </svg>
-            <span data-i18n="contact.cta">Написать в Telegram (@celowwww)</span>
-          </a>
-
-          <button type="button" id="copy-tg-btn" class="btn btn-outline btn-lg" data-handle="@celowwww">
-            <span id="copy-tg-label" data-i18n="contact.copy">Скопировать @celowwww</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <a href="#top" class="footer-brand">
-            <span class="brand-pulse" aria-hidden="true"></span>
-            <span>CELOWWWW</span>
-          </a>
-          <p class="footer-tagline" data-i18n="footer.tagline">
-            AI-агенты и автоматизация, сайты под ключ и моушн-продакшн 60 FPS.
-          </p>
-          <div class="footer-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span data-i18n="footer.status">Открыт к новым проектам</span>
-          </div>
-        </div>
-
-        <div class="footer-col">
-          <span class="footer-col-title" data-i18n="footer.navTitle">НАВИГАЦИЯ</span>
-          <ul class="footer-list">
-            <li><a href="#about" data-i18n="nav.about">О себе</a></li>
-            <li><a href="#flagship" data-i18n="nav.flagship">Флагман</a></li>
-            <li><a href="#systems" data-i18n="nav.systems">Системы</a></li>
-            <li><a href="#services" data-i18n="nav.services">Услуги</a></li>
-            <li><a href="#contact" data-i18n="nav.contact">Контакт</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <span class="footer-col-title" data-i18n="footer.linksTitle">ПРОЕКТЫ И СВЯЗЬ</span>
-          <ul class="footer-list">
-            <li>
-              <a href="https://t.me/celowwww" target="_blank" rel="noopener noreferrer">
-                <span>Telegram</span>
-                <span class="footer-handle">@celowwww</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://cars.revaromedia.ru/" target="_blank" rel="noopener noreferrer">
-                <span data-i18n="footer.revaroWeb">База REVARO</span>
-                <span class="footer-handle">Live Web App</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://ai.revaromedia.ru/">
-                <span>REVARO AI</span>
-                <span class="footer-handle">AI Lab</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://t.me/revarocars" target="_blank" rel="noopener noreferrer">
-                <span>REVARO Telegram</span>
-                <span class="footer-handle">@revarocars</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/Celowww" target="_blank" rel="noopener noreferrer">
-                <span>GitHub</span>
-                <span class="footer-handle">@Celowww</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-wordmark" aria-hidden="true">CELOWWWW</div>
-
-      <div class="footer-bottom">
-        <span class="footer-copy" data-i18n="footer.copy">© 2026 CELOWWWW · Все права защищены</span>
-        <a href="#top" class="footer-top-btn" data-i18n="footer.top">Наверх</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Video Modal Player -->
-  <div id="video-modal" class="video-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-video-title">
-    <div class="video-modal-backdrop" data-close-modal></div>
-    <div class="video-modal-shell">
-      <div class="video-modal-head">
-        <div>
-          <span class="video-modal-meta" id="modal-video-meta"></span>
-          <h3 class="video-modal-title" id="modal-video-title"></h3>
-        </div>
-        <button type="button" class="video-modal-close" data-close-modal aria-label="Close video">✕</button>
-      </div>
-      <div class="video-modal-body">
-        <video id="modal-video-el" controls playsinline></video>
-      </div>
-    </div>
-  </div>
-
-  <!-- Persistent Bottom Agentic Build Dock -->
-  <aside class="agent-dock" aria-label="Agentic Build Controls">
-    <div class="dock-avatars" aria-hidden="true">
-      <span class="dock-dot" style="--dot:#60A5FA"></span>
-      <span class="dock-dot" style="--dot:#34D399"></span>
-      <span class="dock-dot" style="--dot:#FBBF24"></span>
-      <span class="dock-dot" style="--dot:#A78BFA"></span>
-      <span class="dock-dot" style="--dot:#C5AE8B"></span>
-    </div>
-
-    <div class="dock-status">
-      <span class="dock-live-dot" id="dock-live-dot" aria-hidden="true"></span>
-      <span class="dock-text">
-        <span id="dock-phase-label" data-i18n="dock.building">сборка сайта</span> ·
-        <strong id="dock-progress-text">0%</strong>
-        <span class="dock-sep">·</span>
-        <strong id="dock-built-count">0</strong>/<span id="dock-total-count">0</span>
-      </span>
-      <div class="dock-bar" aria-hidden="true">
-        <div class="dock-bar-fill" id="dock-bar-fill"></div>
-      </div>
-    </div>
-
-    <div class="dock-controls">
-      <button type="button" id="dock-replay" class="dock-btn dock-btn--active" data-i18n="dock.replay">
-        Повтор сборки
-      </button>
-      <button type="button" id="dock-skip" class="dock-btn" data-i18n="dock.skip">
-        Сразу готово
-      </button>
-      <button type="button" id="dock-hide" class="dock-btn dock-btn--icon" aria-label="Toggle cursors" title="Скрыть / показать агентов">
-        <span id="dock-eye">●</span>
-      </button>
-    </div>
-  </aside>
-
-  <script src="./app.js?v=11" defer></script>
-  <script src="./brief.js?v=1" defer></script>
-  <script src="./track.js?v=1" defer></script>
-</body>
-</html>
+<header id="bar">
+<nav class="wrap">
+<a class="brand nav-brand" href="#top" aria-label="REVARO MEDIA · Наверх" data-label="REVARO MEDIA · Home" title="REVARO MEDIA · Наверх"><img width="34" height="32" src="assets/monogram.svg" alt="">REVARO <b>MEDIA</b></a>
+<div id="links"><a href="#flagship"><span data-en="Projects">Проекты</span></a><a href="#motion"><span data-en="Motion">Видео</span></a><a href="#about"><span data-en="About">Обо мне</span></a><a href="#services"><span data-en="Services">Услуги</span></a><a href="#contact"><span data-en="Contact">Контакты</span></a></div>
+<div class="tools">
+<div class="lang"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button></div>
+<a class="telegram" aria-label="Telegram" href="https://t.me/celowwww"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 11 21 3.5q2-.7 1.5 2L19 20q-.4 2-2 1L11 16q-.8-.8.2-1.6l6-6q.4-.7-.5-.2L8 14l-6-2q-1-.5 0-1Z"/></svg><span>Telegram</span></a>
+<button id="menu" class="icon" aria-controls="links" aria-expanded="false" aria-label="Меню" data-label="Menu" title="Меню"><i></i></button>
+</div>
+</nav>
+</header>
+<main>
+<section class="hero">
+<div class="portrait" data-agent-target="portrait"><img src="assets/portrait-studio.webp" fetchpriority="high" width="768" height="1024" alt="Никита" data-alt="Nikita"></div>
+<div class="wrap hero-grid">
+<div class="intro">
+<div data-agent-target="hero-name" class="lockup">
+<span class="hand" data-en="Hi, I’m">Привет, я</span>
+<h1><span data-en="Nikita">Никита</span><em>.</em></h1>
+</div>
+<div class="role" data-agent-target="hero-role"><span data-en="Creator of REVARO">Автор REVARO</span> <i></i> @celowwww</div>
+<p class="lead" data-agent-target="hero-manifesto"><span data-en="I build interactive websites, develop AI agents and edit video.">Делаю интерактивные сайты, создаю AI‑агентов и монтирую видео.</span></p>
+<div class="actions" data-agent-target="hero-cta">
+<a class="primary" href="#flagship"><span data-en="View projects">Смотреть проекты</span></a>
+<a class="outline" href="#contact"><span data-en="Start a project">Обсудить задачу</span></a>
+</div>
+</div>
+<div class="hero-bottom">
+<div class="dock" id="dock">
+<div class="swarm-status">
+<span class="swarm-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+<div><b><span data-en="Agent swarm">Рой агентов</span></b><div class="summary"><span id="dock-phase-label"></span> <span id="dock-progress-text"></span></div></div>
+</div>
+<button id="tour" aria-label="Автотур с роем агентов" data-label="Guided tour with the agent swarm" title="Автотур с роем агентов">
+<svg viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg><span data-en="Tour">Автотур</span></button>
+<div class="dock-buttons">
+<button id="dock-replay" aria-label="Повторить сборку" data-label="Replay build" title="Повторить сборку"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<button id="dock-skip" aria-label="Завершить сборку" data-label="Finish build" title="Завершить сборку"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zm14 0v14"/></svg></button>
+<button id="dock-hide" aria-pressed="false" aria-label="Скрыть курсоры" data-label="Hide cursors" title="Скрыть курсоры"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+</div>
+<i class="progress"><i id="dock-bar-fill"></i></i>
+</div>
+<button class="trailer" id="trailer" data-agent-target="trailer">
+<span class="stills"><img src="assets/revaro-ai-opus.webp" alt=""><img src="assets/revaro-li-l6.webp" alt=""><img src="assets/revaro-bmw-manifesto.webp" alt=""></span>
+<span class="disc"><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></span>
+<span class="watch"><span data-en="Watch reels">Мои ролики</span><small><span data-en="6 edits">6 видео</span> · 60 FPS</small></span>
+</button>
+</div>
+</div>
+</section>
+<section class="wrap block" id="flagship">
+<div class="chapter"><span data-en="Projects">Проекты</span></div>
+<h2><span data-en="Try my work">Попробуй в деле</span></h2>
+<div class="projects">
+<article data-agent-target="flagship-main">
+<div class="stage garage">
+<a href="https://cars.revaromedia.ru/" aria-label="REVARO CARS"><img loading="lazy" src="assets/hall.webp" width="1280" height="720" alt="BMW M5 &amp; Porsche 911 GT3"></a>
+<div class="switch" role="group" aria-label="REVARO CARS">
+<button data-scene="hall" aria-pressed="true"><span data-en="Lights">Фары</span></button>
+<button data-scene="hall-off" aria-pressed="false"><span data-en="Lights off">Без фар</span></button>
+<button data-scene="hall-open" aria-pressed="false"><span data-en="Doors">Двери</span></button>
+</div>
+</div>
+<div class="project-body"><small>01 / <span data-en="Interactive garage">Интерактивный гараж</span></small>
+<h3><a href="https://cars.revaromedia.ru/">REVARO CARS</a></h3>
+<p><span data-en="Start a BMW M5 or Porsche 911 GT3, explore the cabin in 360° and compare ownership costs across 28 models.">Запусти BMW M5 или Porsche 911 GT3, загляни в салон на 360° и сравни стоимость владения. В каталоге 28 моделей.</span></p>
+<a class="outline" href="https://cars.revaromedia.ru/"><span data-en="Enter garage">Войти в гараж</span></a></div>
+</article>
+<article data-agent-target="flagship-ai-main">
+<div class="stage bird">
+<a href="https://ai.revaromedia.ru/" aria-label="REVARO AI"><img loading="lazy" src="assets/bird-glass.webp" width="1280" height="1280" alt="Колибри" data-alt="Hummingbird"></a>
+<div class="switch" role="group" aria-label="REVARO AI">
+<button data-scene="bird-glass" aria-pressed="true"><span data-en="Glass">Стекло</span></button>
+<button data-scene="bird-gold" aria-pressed="false"><span data-en="Gold">Золото</span></button>
+<button data-scene="bird-paper" aria-pressed="false"><span data-en="Paper">Бумага</span></button>
+</div>
+</div>
+<div class="project-body"><small>02 / <span data-en="Prompt lab">Лаборатория промптов</span></small>
+<h3><a href="https://ai.revaromedia.ru/">REVARO AI</a></h3>
+<p><span data-en="Compare nine examples across three materials and get the prompt behind each image. Explore 12 more templates for video, websites and agents.">Сравни девять образов в трёх материалах и забери промпт к кадру. В библиотеке ещё 12 задач для видео, сайтов и AI-агентов.</span></p>
+<a class="outline" href="https://ai.revaromedia.ru/"><span data-en="Open studio">Открыть студию</span></a></div>
+</article>
+</div>
+</section>
+<section class="wrap block" id="motion">
+<div class="chapter">Motion · 60 FPS</div>
+<div class="heading"><h2><span data-en="Video">Видео</span></h2>
+<button class="outline" id="process"><span data-en="My editing process">Как собираю ролики</span></button></div>
+<div class="videos">
+<button class="film" data-agent-target="film-1" data-film="bmw-manifesto">
+<span class="poster"><img src="assets/revaro-bmw-manifesto.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:50</span></span>
+<span data-en="Louder than words">Звук громче слов</span></button>
+<button class="film" data-agent-target="film-2" data-film="bmw-m5">
+<span class="poster"><img src="assets/revaro-bmw-m5.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:18</span></span>
+<span data-en="BMW M5 G90">BMW M5 G90</span></button>
+<button class="film" data-agent-target="film-3" data-film="li-l6">
+<span class="poster"><img src="assets/revaro-li-l6.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:18</span></span>
+<span data-en="Li Auto L6">Li Auto L6</span></button>
+<button class="film" data-agent-target="film-4" data-film="ai-skydive">
+<span class="poster"><img src="assets/revaro-ai-skydive.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:24</span></span>
+<span data-en="AI takes the wheel">ИИ управляет Mac</span></button>
+<button class="film" data-agent-target="film-5" data-film="ai-opus">
+<span class="poster"><img src="assets/revaro-ai-opus.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:48</span></span>
+<span data-en="Claude Opus 5.6">Claude Opus 5.6</span></button>
+<button class="film" data-agent-target="film-6" data-film="ai-demo">
+<span class="poster"><img src="assets/revaro-ai-demo.webp" width="540" height="960" loading="lazy" alt=""><video muted loop playsinline preload="none" aria-hidden="true"></video><b><svg class="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20z"/></svg></b><span>0:14</span></span>
+<span data-en="AI showreel">Шоурил AI</span></button>
+</div>
+</section>
+<section class="about" id="about">
+<div class="wrap block">
+<div class="bio" data-agent-target="about-story">
+<div class="chapter"><span data-en="About me">Обо мне</span></div>
+<h2><span data-en="Behind the scenes">За кадром</span></h2>
+<p><span data-en="I run two REVARO projects. For Cars, I wanted viewers to sit behind the wheel of a car from a film. That became the garage. For AI, I wanted to show what a single prompt change could do. That became the studio.">Я веду два проекта REVARO. Для Cars хотел дать зрителю возможность сесть за руль машины из ролика. Так появился гараж. Для AI было важно показать, как меняется результат от одной правки в промпте. Так появилась студия.</span></p>
+<p><span data-en="These are the tools I use across both projects. I can adapt any of them to your workflow.">Здесь собрал инструменты, которыми пользуюсь в обоих проектах. Любой из них могу адаптировать под твою задачу.</span></p>
+<button class="signature" type="button" id="copy-tg" aria-label="Скопировать @celowwww" data-label="Copy @celowwww" title="Скопировать @celowwww">@celowwww<svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H4v12h1"/></svg></button>
+</div>
+<div id="systems">
+<div class="tabs" data-agent-target="systems-filter">
+<button data-filter="all" aria-pressed="true"><span data-en="All 8">Все 8</span></button><button data-filter="ai" aria-pressed="false">AI</button><button data-filter="web" aria-pressed="false"><span data-en="Web">Веб</span></button><button data-filter="motion" aria-pressed="false"><span data-en="Motion">Моушн</span></button>
+</div>
+<div class="modules">
+<div data-agent-target="sys-1" data-topic="ai"><details><summary><small>01</small><span data-en="Publishing">Автопостинг</span></summary><p><span data-en="One workflow prepares captions and media, checks platform limits and distributes approved releases to five channels.">Один сценарий готовит подписи и медиа, проверяет ограничения и отправляет согласованный выпуск на пять площадок.</span></p></details></div>
+<div data-agent-target="sys-2" data-topic="motion"><details><summary><small>02</small><span data-en="Editing in Remotion">Монтаж в Remotion</span></summary><p><span data-en="I build scenes in code and align motion graphics to the voice track frame by frame. Masters are rendered in 4K at 60 fps.">Собираю сцены из кода и подгоняю появление графики под голос с точностью до кадра. Мастера в 4K при 60 кадрах в секунду.</span></p></details></div>
+<div data-agent-target="sys-3" data-topic="web"><details><summary><small>03</small><span data-en="Telegram bot">Telegram-бот</span></summary><p><span data-en="The bot composes a post from photos and pricing data, leaving the numbers and final copy for the editor to review.">Бот собирает публикацию из фотографий и таблицы цен, чтобы редактору осталось проверить цифры и текст.</span></p></details></div>
+<div data-agent-target="sys-4" data-topic="motion"><details><summary><small>04</small><span data-en="Covers and carousels">Обложки и карусели</span></summary><p><span data-en="Templates lay out photography, titles and specifications on a grid. I check readability at thumbnail size.">Шаблоны расставляют фото, заголовок и параметры по сетке. Проверяю читаемость в маленьком превью.</span></p></details></div>
+<div data-agent-target="sys-5" data-topic="ai"><details><summary><small>05</small><span data-en="Video upscaling">Масштабирование видео</span></summary><p><span data-en="I use Real-ESRGAN locally for smaller clips and compare textures with the source. When detail is lost I keep the original.">Для небольших исходников использую локальный Real-ESRGAN. Сравниваю текстуры до и после и оставляю оригинал, если теряются детали.</span></p></details></div>
+<div data-agent-target="sys-6" data-topic="web"><details><summary><small>06</small><span data-en="Interactive websites">Интерактивные сайты</span></summary><p><span data-en="I connect catalogue data to filters, comparisons and calculators and size images for the screen and connection.">Связываю данные каталога с фильтрами, сравнением и калькулятором. Для слабой сети подбираю размер изображений под экран.</span></p></details></div>
+<div data-agent-target="sys-7" data-topic="ai"><details><summary><small>07</small><span data-en="Analytics and notifications">Аналитика и уведомления</span></summary><p><span data-en="A cloud collector checks metrics every 15 minutes. I review charts and set up phone notifications in a private dashboard.">Облачный сборщик проверяет метрики каждые 15 минут. В закрытом кабинете вижу графики и настраиваю уведомления на телефоне.</span></p></details></div>
+<div data-agent-target="sys-8" data-topic="web"><details><summary><small>08</small><span data-en="Prompt builder">Конструктор промптов</span></summary><p><span data-en="Visitors fill in fields and see a live preview. Shared links point to the template while personal details stay in the browser.">Посетитель заполняет поля и видит готовый текст. По ссылке можно поделиться шаблоном, сохранив свои данные в браузере.</span></p></details></div>
+</div>
+</div>
+</div>
+</section>
+<section class="wrap block" id="services">
+<div class="chapter"><span data-en="Services">Услуги</span></div>
+<h2><span data-en="How I can help">Чем могу помочь</span></h2>
+<div class="service-list">
+<article data-agent-target="srv-1">
+<div><small>01 / 5–10 <span data-en="days">дней</span></small><h3><span data-en="AI agents and bots">AI-агенты и боты</span></h3></div>
+<p><span data-en="I connect Telegram to your tools for leads, reports and publishing workflows.">Свяжу Telegram с твоими сервисами, настрою сбор заявок, отчёты или подготовку публикаций.</span></p><a class="outline" href="#contact" data-task="0"><span data-en="Discuss">Обсудить</span></a>
+</article>
+<article data-agent-target="srv-2">
+<div><small>02 / 4–7 <span data-en="days">дней</span></small><h3><span data-en="Websites and interfaces">Сайты и интерфейсы</span></h3></div>
+<p><span data-en="I plan the structure, design and build the site, test it on mobile and connect the domain.">Спроектирую структуру, соберу дизайн и код, проверю на телефоне и подключу домен.</span></p><a class="outline" href="#contact" data-task="1"><span data-en="Discuss">Обсудить</span></a>
+</article>
+<article data-agent-target="srv-3">
+<div><small>03 / 1–3 <span data-en="days">дня</span></small><h3><span data-en="Motion and Reels">Моушн и Reels</span></h3></div>
+<p><span data-en="I turn your footage into a vertical edit with motion graphics, sound and a cover.">Превращу исходники в вертикальный ролик с монтажом, анимацией, звуком и обложкой.</span></p><a class="outline" href="#contact" data-task="2"><span data-en="Discuss">Обсудить</span></a>
+</article>
+</div>
+</section>
+<section id="contact">
+<div class="wrap block" data-agent-target="contact">
+<div><div class="chapter"><span data-en="Contact">Контакты</span></div>
+<h2><span data-en="Let’s talk.">Обсудим проект?</span></h2>
+<p><span data-en="Pick the scope, timeline and budget. You can edit the draft in Telegram before sending.">Отметь задачу, срок и бюджет. Готовый текст можно дополнить в Telegram.</span></p>
+<a class="direct" href="https://t.me/celowwww"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 11 21 3.5q2-.7 1.5 2L19 20q-.4 2-2 1L11 16q-.8-.8.2-1.6l6-6q.4-.7-.5-.2L8 14l-6-2q-1-.5 0-1Z"/></svg> @celowwww</a>
+</div>
+<div id="brief"></div>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<div class="columns">
+<a href="#top" class="brand"><img width="34" height="32" src="assets/monogram.svg" alt="">REVARO <b>MEDIA</b></a>
+<div><a href="https://cars.revaromedia.ru/">REVARO CARS</a>
+<a href="https://t.me/revarocars">Telegram</a><a href="https://www.youtube.com/@revarocars">YouTube</a><a href="https://www.instagram.com/revaro.cars/">Instagram</a><a href="https://www.tiktok.com/@revaro.cars">TikTok</a><a href="https://www.threads.com/@revaro.cars">Threads</a></div>
+<div><a href="https://ai.revaromedia.ru/">REVARO AI</a><a href="https://t.me/revaroai">Telegram</a><a href="https://www.youtube.com/@revaroai">YouTube</a><a href="https://www.instagram.com/revaro.ai/">Instagram</a></div>
+<div><a href="https://t.me/celowwww">CELOWWWW</a><a href="https://t.me/celowwww">Telegram</a><a href="https://github.com/Celowww">GitHub</a></div>
+</div>
+<div class="bottom">© 2026 REVARO MEDIA <a href="#top"><span data-en="Back to top">Наверх</span></a></div>
+</footer>
+<div id="tour-panel" hidden>
+<span id="tour-caption" role="status"></span>
+<span id="tour-time"></span>
+<button id="tour-stop"><i></i><span data-en="Stop">Стоп</span></button>
+</div>
+<dialog id="player" aria-labelledby="video-title">
+<div class="modal-head"><h3 id="video-title"></h3><button class="close" aria-label="Закрыть" data-label="Close" title="Закрыть">×</button></div>
+<video id="film" controls playsinline preload="none"></video>
+<p id="failed" role="status" hidden><span data-en="Video unavailable. Check your connection.">Видео недоступно. Проверь подключение.</span></p>
+<div class="playlist"><button id="prev"><span data-en="Previous">Назад</span></button><span id="count"></span><button id="next"><span data-en="Next">Дальше</span></button></div>
+</dialog>
+<dialog id="steps" aria-labelledby="steps-title">
+<div class="modal-head"><h3 id="steps-title"><span data-en="From idea to release">От идеи до выпуска</span></h3><button class="close" aria-label="Закрыть" data-label="Close" title="Закрыть">×</button></div>
+<details open name="steps"><summary><small>01</small><span data-en="Selection">Отбор материалов</span></summary><p><span data-en="I review the source material and look for the clearest close-ups.">Собираю исходники и смотрю, где зрителю будет проще увидеть деталь крупным планом.</span></p></details>
+<details name="steps"><summary><small>02</small><span data-en="Script and voice">Сценарий и голос</span></summary><p><span data-en="I check facts, write the copy and record the voiceover. Pauses guide my cuts.">Проверяю факты, пишу текст и записываю голос. По паузам расставляю смену планов.</span></p></details>
+<details name="steps"><summary><small>03</small><span data-en="Editing">Монтаж</span></summary><p><span data-en="In Remotion I sync graphics, footage and audio and check the pacing of each scene.">В Remotion связываю графику с кадрами и звуком, проверяю переходы и длину сцен.</span></p></details>
+<details name="steps"><summary><small>04</small><span data-en="Cover">Обложка</span></summary><p><span data-en="I pick the opening frame and test the headline at mobile feed size.">Подбираю первый кадр и проверяю, что заголовок читается в ленте телефона.</span></p></details>
+<details name="steps"><summary><small>05</small><span data-en="Publishing">Публикация</span></summary><p><span data-en="After review I adapt the captions and prepare the release for each of five platforms.">После проверки адаптирую подписи и готовлю выпуск для каждой из пяти площадок.</span></p></details>
+<details name="steps"><summary><small>06</small><span data-en="Analytics">Аналитика</span></summary><p><span data-en="I review view trends and log the topics and techniques worth testing again.">Смотрю динамику просмотров и отмечаю темы и приёмы, которые стоит проверить ещё раз.</span></p></details>
+</dialog>
+</body></html>

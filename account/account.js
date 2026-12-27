@@ -12,7 +12,7 @@ const pair = [null,null];
 let channel='cars', channels, scene;
 const views=new Map();
 function tabTitle(section){
-  document.title='REVARO '+(channel==='ai'?'AI':'Auto')+' · '+section;
+  document.title='REVARO '+(channel==='ai'?'AI':'CARS')+' · '+section;
 }
 function setChannel(next){
   if(channel===next)return;
@@ -33,7 +33,7 @@ function setChannel(next){
   taskSeed=null;
   const ai=channel==='ai';
   document.body.dataset.channel=channel;
-  document.querySelector('link[rel=icon]').href=ai?'ai-tab.png':'auto-tab.png';
+  document.querySelector('link[rel=icon]').href=ai?'ai-tab.png?v=2':'auto-tab.png?v=2';
   if(!data)tabTitle('Вход');
   $('channelTitle').textContent=ai?'AI':'Авто';
   $('features').textContent=ai?'Аналитика, идеи и сценарии':'Аналитика, идеи и производство';
